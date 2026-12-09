@@ -599,7 +599,7 @@ let view='home',G=null,timerId=null;
 function go(v,g){view=v;G=g||null;clearInterval(timerId);render();window.scrollTo(0,0)}
 function head(t,sc){return `<div class="hd"><button class="back" data-a="home" aria-label="Retour">←</button><h2>${esc(t)}</h2>${sc!=null?`<span class="sc">${sc}</span>`:''}</div>`}
 function pct(ids){let o=0,n=0;ids.forEach(id=>{const a=S.ans[id];if(a){o+=a[0];n+=a[1]}});return n?Math.round(o*100/n):null}
-const TEL='';
+const TEL='+32 493 65 73 90';
 function home(){
  const all=Object.values(S.ans),n=all.reduce((s,a)=>s+a[1],0),o=all.reduce((s,a)=>s+a[0],0);
  const wrong=Object.keys(S.ans).filter(k=>S.ans[k][2]&&(k[0]=='q'||k[0]=='v'||k[0]=='u')).length;
@@ -623,8 +623,8 @@ function home(){
  ${T('err','err','Mes erreurs',wrong+' à revoir')}
  ${T('abr','gloss','Abréviations',GLOSS.length+' sigles')}
  </div><div class="sec">Ma progression</div><div class="bars">${bars}</div>
- <div class="sec">Proposer un cours ou un résumé</div><div class="card contact"><p>Tu as un résumé, un cours ou une correction ? Envoie-le à Amir, il ajoutera les questions dans l'app.</p>
- <a class="cbtn" href="mailto:soltaniemir@gmail.com?subject=${encodeURIComponent('Proposition pour l\'app révision ETP')}">✉️ soltaniemir@gmail.com</a>
+ <div class="sec">Proposer un cours ou un résumé</div><div class="card contact"><p>Tu as trouvé une erreur, ou tu as un résumé ou un cours à partager ? Contacte Amir : il corrigera ou ajoutera les questions dans l'app.</p>
+ <a class="cbtn" href="mailto:soltaniemir@hotmail.com?subject=${encodeURIComponent('Proposition pour l\'app révision ETP')}">✉️ soltaniemir@hotmail.com</a>
  ${TEL?`<a class="cbtn" href="tel:${TEL.replace(/\s/g,'')}">📞 ${TEL}</a><a class="cbtn" href="https://wa.me/${TEL.replace(/\D/g,'')}">💬 WhatsApp</a>`:''}</div>
  <p class="note">Tout le contenu vient de tes dossiers de révision. Les chiffres sont ceux des cours : vérifie avec le protocole de Saint-Luc. Tes scores restent sur cet appareil. Version partagée hors ligne.</p>`}
 // ---- QCM / VF / Chrono / Erreurs
