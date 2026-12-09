@@ -98,7 +98,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:380px){.two{grid-template-columns:1fr}.lst{grid-template-columns:1fr}}
 .ab{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(125,17,40,.06);font-size:13.5px;line-height:1.45}.ab>b{display:block;margin-bottom:4px;color:var(--bord,#7d1128)}.ab span{display:block}.ab span b{display:inline;margin-right:6px;color:inherit}
-</style></head><body>
+.bil{border-left:4px solid var(--ok);padding-left:8px}.bil.kob{border-left-color:var(--ko)}</style></head><body>
 <header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 4 et QCM 2025</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
@@ -806,16 +806,19 @@ function quiz(){const g=G,x=g.qs[g.i];
  A.innerHTML=head(g.title,g.chrono?`<span class="timer" id="tm">${g.left}s</span>`:`${g.i+1}/${g.qs.length}`)+`<div class="prog"><i style="width:${(g.i)/g.qs.length*100}%"></i></div>
  <div class="card"><span class="tag">${x.u?'Ajout · '+esc(isVF?x.src:x.s):x.g?(x.m?MODS[x.m]+' · ':'')+'variante':MODS[x.m]}${g.chrono?' · '+g.ok+' pts':''}</span><p class="q">${esc(isVF?x.s:x.q)}</p><div class="${isVF?'vf':''}">${opts}</div>${fb}</div>`}
 function answer(k){const g=G,x=g.qs[g.i];if(g.done)return;g.pick=k;mark(x);const ok=k==g.cur.a;rec(x.id,ok);if(ok)g.ok++;else g.miss.push(x);
- if(g.chrono){g.i++;g.cur=null;if(g.i>=g.qs.length){g.qs=g.qs.concat(shuf(mixedPool()))}render();return}
+ if(g.chrono){(g.log=g.log||[]).push({x,pick:g.cur.o[k],good:g.cur.o[g.cur.a],ok});g.i++;g.cur=null;if(g.i>=g.qs.length){g.qs=g.qs.concat(shuf(mixedPool()))}render();return}
  g.done=true;render()}
 function end(){const g=G,p=Math.round(g.ok*100/g.qs.length);
  const msg=p>=80?'Excellent, tu maîtrises.':p>=60?'Bien, encore un petit effort.':'On revoit ça : passe par « Mes erreurs ».';
  A.innerHTML=head(g.title)+`<div class="card ctr"><p class="big">${g.ok}/${g.qs.length}</p><p>${msg}</p>
- ${g.miss.length?`<div style="text-align:left;margin-top:10px"><div class="sec">À revoir</div>${g.miss.map(x=>`<div class="gl">${esc(x.q||x.s)}<br><small style="color:var(--ok)">→ ${esc(x.q?x.o[x.a]:(x.v?'Vrai':'Faux'))}</small></div>`).join('')}</div>`:''}
+ ${g.miss.length?`<div style="text-align:left;margin-top:10px"><div class="sec">À revoir</div>${g.miss.map(x=>`<div class="gl">${esc(x.q||x.s)}<br><small style="color:var(--ok)">→ ${esc(x.q?x.o[x.a]:(x.v?'Vrai':'Faux'))}</small>${x.e?xpl(esc(x.e)):''}</div>`).join('')}</div>`:''}
  <button class="go" data-a="again">Rejouer</button><button class="go alt" data-a="home">Accueil</button></div>`}
-function chronoStart(){const pool=shuf(mixedPool());if(!pool.length)return go('empty');go('quiz',{title:'Défi 60 s',qs:pool,i:0,ok:0,miss:[],chrono:true,left:60});
+function bilan(L){if(!L||!L.length)return '';const ko=L.filter(r=>!r.ok),ok=L.filter(r=>r.ok);
+ const row=r=>{const x=r.x;return `<div class="gl bil ${r.ok?'okb':'kob'}"><b>${r.ok?'✓':'✗'}</b> ${esc(x.q||x.s)}<br>${r.ok?'':`<small style="color:var(--ko)">Ta réponse : ${esc(r.pick)}</small><br>`}<small style="color:var(--ok)">Bonne réponse : ${esc(r.good)}</small>${x.e?xpl(esc(x.e)+'<small>Source : '+esc((x.q==null?x.src:x.s)||'')+'</small>'):''}</div>`};
+ return `<div style="text-align:left;margin-top:12px">${ko.length?`<div class="sec">Bilan : à revoir (${ko.length})</div>${ko.map(row).join('')}`:'<p class="ctx">Aucune erreur, bravo.</p>'}${ok.length?`<div class="sec">Réussies (${ok.length}) : relis l'explication si tu as répondu au hasard</div>${ok.map(row).join('')}`:''}</div>`}
+function chronoStart(){const pool=rot(mixedPool(),80);if(!pool.length)return go('empty');go('quiz',{title:'Défi 60 s',qs:pool,i:0,ok:0,miss:[],chrono:true,left:60,log:[]});
  timerId=setInterval(()=>{G.left--;const t=$('#tm');if(t)t.textContent=G.left+'s';if(G.left<=0){clearInterval(timerId);const sc=G.ok;const rec_=sc>S.best;if(rec_){S.best=sc;save()}
- A.innerHTML=head('Défi 60 s')+`<div class="card ctr"><p class="big">${sc} pts</p><p>${rec_?'Nouveau record !':'Record : '+S.best+' pts'}</p><p class="ctx">${G.i} questions en 60 secondes</p><button class="go" data-a="chrono">Rejouer</button><button class="go alt" data-a="home">Accueil</button></div>`;view='chronoEnd'}},1000)}
+ A.innerHTML=head('Défi 60 s')+`<div class="card ctr"><p class="big">${sc} pts</p><p>${rec_?'Nouveau record !':'Record : '+S.best+' pts'}</p><p class="ctx">${G.i} questions en 60 secondes · ${G.ok} justes · ${G.i-G.ok} à revoir</p><button class="go" data-a="chrono">Rejouer</button><button class="go alt" data-a="home">Accueil</button>${bilan(G.log)}</div>`;view='chronoEnd'}},1000)}
 // ---- Cartes
 function cards(){const g=G,x=g.deck[g.i];
  if(!x){A.innerHTML=head('Cartes mémoire')+`<div class="card ctr"><p class="big">${g.know}/${g.deck.length}</p><p>cartes sues du premier coup</p><button class="go" data-a="cards">Nouveau paquet</button><button class="go alt" data-a="home">Accueil</button></div>`;return}
