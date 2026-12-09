@@ -586,6 +586,28 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 const MODS={0:'Tout',1:'M1',2:'M2',3:'M3',4:'M4',5:'Examen 2025',6:'Mes ajouts'};
 const MODN={1:'M1 · Physiologie, diagnostic',2:'M2 · Traitements, LVAD',3:'M3 · Comorbidités, mode de vie',4:'M4 · Pédagogie ETP',5:'QCM 2025'};
 QCM.forEach((x,i)=>x.id='q'+i);VF.forEach((x,i)=>x.id='v'+i);CARTES.forEach((x,i)=>x.id='c'+i);CAS.forEach((x,i)=>x.id='k'+i);
+// ---- Variantes générées (rotation : mêmes faits, autres formulations)
+const VQ=[],VV=[];
+{const neg=/\bPAS\b|FAUSSE|MOINS|n'est pas|ne fait pas|toutes ces|aucune|Toutes ces/i;
+ const stem=q=>q.replace(/\s*(…|\?|:|=)\s*$/,'').trim();
+ QCM.forEach((x,i)=>{if(neg.test(x.q)||x.o.some(o=>neg.test(o)))return;const st=stem(x.q);
+  VV.push({m:x.m,s:st+' : '+x.o[x.a]+'.',v:true,e:x.e,src:x.s,g:1,id:'gq'+i+'_'+x.a});
+  x.o.forEach((o,k)=>{if(k!=x.a)VV.push({m:x.m,s:st+' : '+o+'.',v:false,e:'Non : la bonne réponse est « '+x.o[x.a]+' ». '+x.e,src:x.s,g:1,id:'gq'+i+'_'+k})})});
+ ASSOC.forEach((A_,si)=>{if(A_.p.length<3)return;A_.p.forEach((p,i)=>{const oth=A_.p.filter((_,j)=>j!=i);
+  const pick=shuf(oth).slice(0,3);
+  VQ.push({m:A_.m,q:'« '+A_.t+' » : '+p[0]+' correspond à…',o:[p[1],...pick.map(z=>z[1])],a:0,e:p[2]||'',s:'Associations',g:1,id:'ga'+si+'_'+i+'f'});
+  VQ.push({m:A_.m,q:'« '+A_.t+' » : « '+p[1]+' », c\'est…',o:[p[0],...pick.map(z=>z[0])],a:0,e:p[2]||'',s:'Associations',g:1,id:'ga'+si+'_'+i+'r'})})});
+ GLOSS.forEach((g,i)=>{const oth=shuf(GLOSS.filter((_,j)=>j!=i)).slice(0,3);
+  VQ.push({m:0,q:'Que veut dire « '+g[0]+' » ?',o:[g[1],...oth.map(z=>z[1])],a:0,e:g[0]+' = '+g[1]+'.',s:'Abréviations',g:1,id:'gg'+i});
+  VQ.push({m:0,q:'Quel sigle veut dire « '+g[1]+' » ?',o:[g[0],...oth.map(z=>z[0])],a:0,e:g[0]+' = '+g[1]+'.',s:'Abréviations',g:1,id:'gg'+i+'r'})});
+ CARTES.forEach((c,i)=>{const same=CARTES.filter((z,j)=>j!=i&&z.m==c.m&&z.v!==c.v);if(same.length<3)return;
+  VQ.push({m:c.m,q:c.r,o:[c.v,...shuf(same).slice(0,3).map(z=>z.v)],a:0,e:c.v,s:'Cartes mémoire',g:1,id:'gc'+i})});
+}
+// rotation : jamais vues d'abord, puis erreurs, puis les plus anciennes
+function rot(L,n){if(!S.seen)S.seen={};if(!L.length)return[];const key=x=>{const a=S.ans[x.id],t=S.seen[x.id];if(t==null)return 0;if(a&&a[2])return 1+t/1e9;return 2+t/1e9};
+ const sorted=shuf(L).sort((a,b)=>key(a)-key(b));return sorted.slice(0,n)}
+function mark(x){if(!S.seen)S.seen={};S.tick=(S.tick||0)+1;S.seen[x.id]=S.tick}
+
 const KEY='etpRevision.v1';let S={ans:{},box:{},best:0,mod:0,days:[]};
 try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t)S=Object.assign(S,t)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -602,7 +624,7 @@ function pct(ids){let o=0,n=0;ids.forEach(id=>{const a=S.ans[id];if(a){o+=a[0];n
 const TEL='+32 493 65 73 90';
 function home(){
  const all=Object.values(S.ans),n=all.reduce((s,a)=>s+a[1],0),o=all.reduce((s,a)=>s+a[0],0);
- const wrong=Object.keys(S.ans).filter(k=>S.ans[k][2]&&(k[0]=='q'||k[0]=='v'||k[0]=='u')).length;
+ const wrong=Object.keys(S.ans).filter(k=>S.ans[k][2]&&(k[0]=='q'||k[0]=='v'||k[0]=='u'||k[0]=='g')).length;
  const ids=m=>[...QCM,...VF,...CAS].filter(x=>x.m==m).map(x=>x.id);
  const bars=[1,2,3,4,5].map(m=>{const p=pct(ids(m));return `<div class="bar"><span>${MODS[m]=='Examen 2025'?'QCM 2025':MODS[m]}</span><i><em style="width:${p||0}%"></em></i><small>${p==null?'–':p+' %'}</small></div>`}).join('');
  const T=(k,a,t,s,big)=>`<button class="tile${big?' wide':''}" data-a="${a}">${ic(k)}<div><b>${t}</b><br><span>${s}</span></div></button>`;
@@ -628,8 +650,10 @@ function home(){
  ${TEL?`<a class="cbtn" href="tel:${TEL.replace(/\s/g,'')}">📞 ${TEL}</a><a class="cbtn" href="https://wa.me/${TEL.replace(/\D/g,'')}">💬 WhatsApp</a>`:''}</div>
  <p class="note">Tout le contenu vient de tes dossiers de révision. Les chiffres sont ceux des cours : vérifie avec le protocole de Saint-Luc. Tes scores restent sur cet appareil. Version partagée hors ligne.</p>`}
 // ---- QCM / VF / Chrono / Erreurs
-function startQuiz(kind,items,title){const qs=shuf(items).slice(0,kind=='err'?20:kind=='vf'?12:10);if(!qs.length)return go('empty');go('quiz',{title,qs,i:0,ok:0,done:false,miss:[]})}
-function mixedPool(){return filt([...QCM,...VF])}
+function startQuiz(kind,items,title){let qs;
+ if(kind=='qcm')qs=rot(items,6).concat(rot(filt(VQ),4));else if(kind=='vf')qs=rot(items,8).concat(rot(filt(VV),4));else qs=rot(items,kind=='err'?20:10);
+ qs=shuf(qs);if(!qs.length)return go('empty');go('quiz',{title,qs,i:0,ok:0,done:false,miss:[]})}
+function mixedPool(){return filt([...QCM,...VF,...VQ,...VV])}
 function quiz(){const g=G,x=g.qs[g.i];
  if(!x)return end();
  const isVF=x.q==null;
@@ -638,8 +662,8 @@ function quiz(){const g=G,x=g.qs[g.i];
  const opts=c.o.map((t,k)=>{let cl='opt';if(g.done){if(k==c.a)cl+=' ok';else if(k==g.pick)cl+=' ko'}return `<button class="${cl}" data-o="${k}" ${g.done?'disabled':''}>${esc(t)}</button>`}).join('');
  const fb=g.done?`<div class="fb ${g.pick==c.a?'ok':'ko'}"><b>${g.pick==c.a?'Bonne réponse':'Pas tout à fait'}${!isVF&&g.pick!=c.a?' : '+esc(c.o[c.a]):''}</b>${xpl((x.e?esc(x.e):'')+'<small>Source : '+esc((isVF?x.src:x.s)||'')+'</small>')}</div><button class="go" data-a="next">${g.i+1<g.qs.length?'Suivante':'Voir mon score'}</button>`:'';
  A.innerHTML=head(g.title,g.chrono?`<span class="timer" id="tm">${g.left}s</span>`:`${g.i+1}/${g.qs.length}`)+`<div class="prog"><i style="width:${(g.i)/g.qs.length*100}%"></i></div>
- <div class="card"><span class="tag">${x.u?'Ajout · '+esc(isVF?x.src:x.s):MODS[x.m]}${g.chrono?' · '+g.ok+' pts':''}</span><p class="q">${esc(isVF?x.s:x.q)}</p><div class="${isVF?'vf':''}">${opts}</div>${fb}</div>`}
-function answer(k){const g=G,x=g.qs[g.i];if(g.done)return;g.pick=k;const ok=k==g.cur.a;rec(x.id,ok);if(ok)g.ok++;else g.miss.push(x);
+ <div class="card"><span class="tag">${x.u?'Ajout · '+esc(isVF?x.src:x.s):x.g?(x.m?MODS[x.m]+' · ':'')+'variante':MODS[x.m]}${g.chrono?' · '+g.ok+' pts':''}</span><p class="q">${esc(isVF?x.s:x.q)}</p><div class="${isVF?'vf':''}">${opts}</div>${fb}</div>`}
+function answer(k){const g=G,x=g.qs[g.i];if(g.done)return;g.pick=k;mark(x);const ok=k==g.cur.a;rec(x.id,ok);if(ok)g.ok++;else g.miss.push(x);
  if(g.chrono){g.i++;g.cur=null;if(g.i>=g.qs.length){g.qs=g.qs.concat(shuf(mixedPool()))}render();return}
  g.done=true;render()}
 function end(){const g=G,p=Math.round(g.ok*100/g.qs.length);
@@ -744,8 +768,8 @@ A.addEventListener('click',ev=>{const b=ev.target.closest('[data-a],[data-mod],[
  if(a=='home')return go('home');
  if(a=='qcm')return startQuiz('qcm',filt(QCM),'QCM');
  if(a=='vf')return startQuiz('vf',filt(VF),'Vrai ou faux');
- if(a=='err'){const ids=Object.keys(S.ans).filter(k=>S.ans[k][2]);const L=[...QCM,...VF].filter(x=>ids.includes(x.id));if(!L.length){A.innerHTML=head('Mes erreurs')+'<div class="card ctr"><p>Aucune erreur à revoir pour l\'instant. Bravo !</p></div>';view='x';return}return startQuiz('err',L,'Mes erreurs')}
- if(a=='again'){const g=G;return startQuiz(g.title=='Vrai ou faux'?'vf':'qcm',g.title=='Mes erreurs'?[...QCM,...VF].filter(x=>(S.ans[x.id]||[])[2]):g.title=='Vrai ou faux'?filt(VF):filt(QCM),g.title)}
+ if(a=='err'){const ids=Object.keys(S.ans).filter(k=>S.ans[k][2]);const L=[...QCM,...VF,...VQ,...VV].filter(x=>ids.includes(x.id));if(!L.length){A.innerHTML=head('Mes erreurs')+'<div class="card ctr"><p>Aucune erreur à revoir pour l\'instant. Bravo !</p></div>';view='x';return}return startQuiz('err',L,'Mes erreurs')}
+ if(a=='again'){const g=G;return startQuiz(g.title=='Vrai ou faux'?'vf':'qcm',g.title=='Mes erreurs'?[...QCM,...VF,...VQ,...VV].filter(x=>(S.ans[x.id]||[])[2]):g.title=='Vrai ou faux'?filt(VF):filt(QCM),g.title)}
  if(a=='next'){G.i++;G.done=false;G.cur=null;G.pick=null;return render()}
  if(a=='cards')return cardsStart();
  if(a=='flip'){G.show=!G.show;return render()}
