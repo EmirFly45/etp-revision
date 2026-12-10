@@ -102,7 +102,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 @media(max-width:380px){.two{grid-template-columns:1fr}.lst{grid-template-columns:1fr}}
 .ab{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(125,17,40,.06);font-size:13.5px;line-height:1.45}.ab>b{display:block;margin-bottom:4px;color:var(--bord,#7d1128)}.ab span{display:block}.ab span b{display:inline;margin-right:6px;color:inherit}
 .bil{border-left:4px solid var(--ok);padding-left:8px}.bil.kob{border-left-color:var(--ko)}</style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026 et QCM 2025 · v26</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026 et QCM 2025 · v27</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -1398,6 +1398,7 @@ const hl=b=>String(b)
  .replace(/«\s?([^»<]{1,60}?)\s?»/g,'« <b class="k">$1</b> »')
  .replace(/(^|[.!?:;]\s|\n|\(\s?)(Astuce|Piège|Pi&egrave;ge|Exemple|Exemples|Mécanisme|Message|Retenir|À retenir|Leçon|Rôle infirmier|Résultat|Résultats|Indication|Contre-indication|Conséquence|Pourquoi|Logique|Idée|Définition|Attention|Mnémo|Règle|Effet|Classe ESC 2026|Traitement|Erreur fréquente|Comment|Phrase pour le patient|Seule exception|Vrai|Faux|Non)(\s?(?:concrète?|mnémotechnique|pratique|fréquent)?\s?)(:|\.)/g,'$1<span class="tl">$2$3$4</span>').replace(/\n/g,'<br>');
 const sig=t=>{if(/veut dire|signifie/i.test(t))return '';const f=GRX.filter(([g,r])=>r.test(t)).map(([g])=>g);return f.length?`<p class="sg"><span>Sigles :</span> ${f.map(g=>`<b>${esc(g[0].split(/\s*\/\s*/)[0])}</b> = ${esc(String(g[1]).split(/ : |\. | ; /)[0])}`).join(' · ')}</p>`:''};
+const noAns=e=>String(e||'').replace(/^\*\*Réponse\s?:[^\n]*\n/,'');
 const xpl=b=>`<details class="xp"><summary>Voir l'explication</summary><div>${hl(b)}${abbr(String(b).replace(/<[^>]+>/g,' '))}</div></details>`;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const MODS={0:'Tout',1:'M1',2:'M2',3:'M3',4:'M4',7:'M5',8:'ESC 2026',5:'Examen 2025',6:'Mes ajouts'};const MORD=[0,1,2,3,4,7,8,5,6];
@@ -1408,8 +1409,8 @@ const VQ=[],VV=[];
 {const neg=/\bPAS\b|FAUSSE|MOINS|n'est pas|ne fait pas|toutes ces|aucune|Toutes ces/i;
  const stem=q=>q.replace(/\s*(…|\?|:|=)\s*$/,'').trim();
  QCM.forEach((x,i)=>{if(neg.test(x.q)||x.o.some(o=>neg.test(o)))return;const st=stem(x.q);
-  VV.push({m:x.m,s:st+' : '+x.o[x.a]+'.',v:true,e:x.e,src:x.s,g:1,id:'gq'+i+'_'+x.a});
-  x.o.forEach((o,k)=>{if(k!=x.a)VV.push({m:x.m,s:st+' : '+o+'.',v:false,e:'Non : la bonne réponse est « '+x.o[x.a]+' ». '+x.e,src:x.s,g:1,id:'gq'+i+'_'+k})})});
+  VV.push({m:x.m,s:st+' : '+x.o[x.a]+'.',v:true,e:noAns(x.e),src:x.s,g:1,id:'gq'+i+'_'+x.a});
+  x.o.forEach((o,k)=>{if(k!=x.a)VV.push({m:x.m,s:st+' : '+o+'.',v:false,e:'Non : la bonne réponse est « '+x.o[x.a]+' ».\n'+noAns(x.e),src:x.s,g:1,id:'gq'+i+'_'+k})})});
  ASSOC.forEach((A_,si)=>{if(A_.p.length<3)return;const ALL='Vue d\'ensemble « '+A_.t+' » : '+A_.p.map(z=>'**'+z[0]+'** = '+z[1]).join(' · ')+'.';const ex=p=>(p[2]?p[2]+' ':'')+ALL;A_.p.forEach((p,i)=>{const oth=A_.p.filter((_,j)=>j!=i);
   const pick=shuf(oth).slice(0,3);
   VQ.push({m:A_.m,q:'« '+A_.t+' » : '+p[0]+' correspond à…',o:[p[1],...pick.map(z=>z[1])],a:0,e:ex(p),s:'Associations',g:1,id:'ga'+si+'_'+i+'f'});
@@ -1478,7 +1479,7 @@ function quiz(){const g=G,x=g.qs[g.i];
  if(!g.cur){g.cur=isVF?{o:['Vrai','Faux'],a:x.v?0:1}:(()=>{const idx=shuf(x.o.map((_,k)=>k));return{o:idx.map(k=>x.o[k]),a:idx.indexOf(x.a)}})()}
  const c=g.cur;
  const opts=c.o.map((t,k)=>{let cl='opt';if(g.done){if(k==c.a)cl+=' ok';else if(k==g.pick)cl+=' ko'}return `<button class="${cl}" data-o="${k}" ${g.done?'disabled':''}>${esc(String(t).replace(/\*\*/g,''))}</button>`}).join('');
- const fb=g.done?`<div class="fb ${g.pick==c.a?'ok':'ko'}"><b>${g.pick==c.a?'Bonne réponse':'Pas tout à fait'}${!isVF&&g.pick!=c.a?' : '+esc(String(c.o[c.a]).replace(/\*\*/g,'')):''}</b>${xpl((x.e?esc(x.e):'')+'<small>Source : '+esc((isVF?x.src:x.s)||'')+'</small>')}</div><button class="go" data-a="next">${g.i+1<g.qs.length?'Suivante':'Voir mon score'}</button>`:'';
+ const fb=g.done?`<div class="fb ${g.pick==c.a?'ok':'ko'}"><b>${g.pick==c.a?'Bonne réponse':'Pas tout à fait'}${!isVF&&g.pick!=c.a?' : '+esc(String(c.o[c.a]).replace(/\*\*/g,'')):''}</b>${xpl((x.e?esc(noAns(x.e)):'')+'<small>Source : '+esc((isVF?x.src:x.s)||'')+'</small>')}</div><button class="go" data-a="next">${g.i+1<g.qs.length?'Suivante':'Voir mon score'}</button>`:'';
  A.innerHTML=head(g.title,g.chrono?`<span class="timer" id="tm">${g.left}s</span>`:`${g.i+1}/${g.qs.length}`)+`<div class="prog"><i style="width:${(g.i)/g.qs.length*100}%"></i></div>
  <div class="card"><span class="tag">${x.u?'Ajout · '+esc(isVF?x.src:x.s):x.g?(x.m?MODS[x.m]+' · ':'')+'variante':MODS[x.m]}${g.chrono?' · '+g.ok+' pts':''}</span><p class="q">${esc(isVF?x.s:x.q)}</p>${x.s=='Abréviations'?'':sig(isVF?x.s:x.q)}<div class="${isVF?'vf':''}">${opts}</div>${fb}</div>`}
 function answer(k){const g=G,x=g.qs[g.i];if(g.done)return;g.pick=k;mark(x);const ok=k==g.cur.a;rec(x.id,ok);if(ok)g.ok++;else g.miss.push(x);
@@ -1487,10 +1488,10 @@ function answer(k){const g=G,x=g.qs[g.i];if(g.done)return;g.pick=k;mark(x);const
 function end(){const g=G,p=Math.round(g.ok*100/g.qs.length);
  const msg=p>=80?'Excellent, tu maîtrises.':p>=60?'Bien, encore un petit effort.':'On revoit ça : passe par « Mes erreurs ».';
  A.innerHTML=head(g.title)+`<div class="card ctr"><p class="big">${g.ok}/${g.qs.length}</p><p>${msg}</p>
- ${g.miss.length?`<div style="text-align:left;margin-top:10px"><div class="sec">À revoir</div>${g.miss.map(x=>`<div class="gl">${esc(x.q||x.s)}<br><small style="color:var(--ok)">→ ${esc(x.q?x.o[x.a]:(x.v?'Vrai':'Faux'))}</small>${x.e?xpl(esc(x.e)):''}</div>`).join('')}</div>`:''}
+ ${g.miss.length?`<div style="text-align:left;margin-top:10px"><div class="sec">À revoir</div>${g.miss.map(x=>`<div class="gl">${esc(x.q||x.s)}<br><small style="color:var(--ok)">→ ${esc(x.q?x.o[x.a]:(x.v?'Vrai':'Faux'))}</small>${x.e?xpl(esc(noAns(x.e))):''}</div>`).join('')}</div>`:''}
  <button class="go" data-a="again">Rejouer</button><button class="go alt" data-a="home">Accueil</button></div>`}
 function bilan(L){if(!L||!L.length)return '';const ko=L.filter(r=>!r.ok),ok=L.filter(r=>r.ok);
- const row=r=>{const x=r.x;return `<div class="gl bil ${r.ok?'okb':'kob'}"><b>${r.ok?'✓':'✗'}</b> ${esc(x.q||x.s)}<br>${r.ok?'':`<small style="color:var(--ko)">Ta réponse : ${esc(r.pick)}</small><br>`}<small style="color:var(--ok)">Bonne réponse : ${esc(r.good)}</small>${x.e?xpl(esc(x.e)+'<small>Source : '+esc((x.q==null?x.src:x.s)||'')+'</small>'):''}</div>`};
+ const row=r=>{const x=r.x;return `<div class="gl bil ${r.ok?'okb':'kob'}"><b>${r.ok?'✓':'✗'}</b> ${esc(x.q||x.s)}<br>${r.ok?'':`<small style="color:var(--ko)">Ta réponse : ${esc(r.pick)}</small><br>`}<small style="color:var(--ok)">Bonne réponse : ${esc(r.good)}</small>${x.e?xpl(esc(noAns(x.e))+'<small>Source : '+esc((x.q==null?x.src:x.s)||'')+'</small>'):''}</div>`};
  return `<div style="text-align:left;margin-top:12px">${ko.length?`<div class="sec">Bilan : à revoir (${ko.length})</div>${ko.map(row).join('')}`:'<p class="ctx">Aucune erreur, bravo.</p>'}${ok.length?`<div class="sec">Réussies (${ok.length}) : relis l'explication si tu as répondu au hasard</div>${ok.map(row).join('')}`:''}</div>`}
 function chronoStart(){const pool=rot(mixedPool(),80);if(!pool.length)return go('empty');go('quiz',{title:'Défi 60 s',qs:pool,i:0,ok:0,miss:[],chrono:true,left:60,log:[]});
  timerId=setInterval(()=>{G.left--;const t=$('#tm');if(t)t.textContent=G.left+'s';if(G.left<=0){clearInterval(timerId);const sc=G.ok;const rec_=sc>S.best;if(rec_){S.best=sc;save()}
