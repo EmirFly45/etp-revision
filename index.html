@@ -102,7 +102,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 @media(max-width:380px){.two{grid-template-columns:1fr}.lst{grid-template-columns:1fr}}
 .ab{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(125,17,40,.06);font-size:13.5px;line-height:1.45}.ab>b{display:block;margin-bottom:4px;color:var(--bord,#7d1128)}.ab span{display:block}.ab span b{display:inline;margin-right:6px;color:inherit}
 .bil{border-left:4px solid var(--ok);padding-left:8px}.bil.kob{border-left-color:var(--ko)}</style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v45</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v46</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -2177,7 +2177,7 @@ function home(){
  <p class="note">Tout le contenu vient de tes dossiers de révision. Les chiffres sont ceux des cours : vérifie avec le protocole de Saint-Luc. Tes scores restent sur cet appareil. Version partagée hors ligne.</p>`}
 // ---- QCM / VF / Chrono / Erreurs
 function startQuiz(kind,items,title){let qs;
- if(kind=='qcm')qs=rot(items,6).concat(rot(filt(VQ),4));else if(kind=='vf')qs=rot(items,8).concat(rot(filt(VV),4));else qs=rot(items,kind=='err'?20:10);
+ if(kind=='qcm')qs=rot(items,6).concat(rot(filt(VQ),4));else if(kind=='vf')qs=rot(items,8).concat(rot(filt(VV),4));else qs=rot(items,kind=='err'?20:kind=='exf'?12:10);
  qs=shuf(qs);if(!qs.length)return go('empty');go('quiz',{title,qs,i:0,ok:0,done:false,miss:[]})}
 function mixedPool(){return filt([...QCM,...VF,...VQ,...VV])}
 function quiz(){const g=G,x=g.qs[g.i];
@@ -2293,7 +2293,7 @@ function gloss(){A.innerHTML=head('Abréviations')+`<input type="search" id="gs"
 function fiList(){const L=filt(FICHES);A.innerHTML=head('Fiches à retenir')+(L.map(f=>`<button class="row" data-fi="${FICHES.indexOf(f)}"><span>${esc(f.t)}<br><small>${MODS[f.m]} · ${f.b.filter(l=>l[0]!='#').length} points</small></span><span>›</span></button>`).join('')||'<p>Aucune fiche pour ce module. Choisis « Tout » ou « ESC 2026 ».</p>')}
 function fiche(){const f=G.f;let h='',ul=0;const cl=()=>{if(ul){h+='</ul>';ul=0}};
  const fi=FICHES.indexOf(f),RD=x=>x.replace(/!!(.+?)!!/g,'<b class="rd">$1</b>');let si=-1;if(f.b.some(l=>l.startsWith('## '))&&!f.b[0].startsWith('# ')){si=0;h+=`<div class="sec" style="--kc:${PAL[fi%PAL.length]}">`}f.b.forEach(l=>{if(l.startsWith('## ')){cl();h+=`<h4 class="fh2">${esc(l.slice(3))}</h4>`}else if(l.startsWith('# ')){cl();if(si>=0)h+='</div>';si++;h+=`<div class="sec grp" style="--kc:${PAL[(fi+si)%PAL.length]}"><h3 class="fh">${esc(l.slice(2))}</h3>`}else if(l.startsWith('@ ')){cl();h+=aniCard(l.slice(2).trim())}else if(l.startsWith('! ')){cl();h+=`<div class="fb mid">${RD(hl(esc(l.slice(2))))}</div>`}else{if(!ul){h+='<ul class="fl2">';ul=1}h+=`<li>${RD(hl(esc(l)))}</li>`}});cl();if(si>=0)h+='</div>';
- A.innerHTML=head(f.t)+`<div class="card fiche"><span class="tag">${MODS[f.m]} · ${esc(f.s)}</span>${h}${f.m==9?'':medl(f.b.join(' '))}${rap(f.b.join(' '))}${abbr(f.b.join(' '))}</div><button class="go" data-a="fitest">Me tester sur ce thème</button><button class="go alt" data-a="fiches">Autres fiches</button>`;aniInit()}
+ A.innerHTML=head(f.t)+`<div class="card fiche"><span class="tag">${MODS[f.m]} · ${esc(f.s)}</span>${h}${f.m==9?'':medl(f.b.join(' '))}${rap(f.b.join(' '))}${abbr(f.b.join(' '))}</div><button class="go" data-a="fitest">${f.ex?`❓ Questions sur cet examen (${exQs(f.ex).length})`:'Me tester sur ce thème'}</button><button class="go alt" data-a="fiches">Autres fiches</button>`;aniInit()}
 function render(){({fiList,fiche,exList,exView,add:addView,home,quiz,cards,assoc,sch,schList,casList,cas,etpList,etp,gloss,empty:()=>{A.innerHTML=head('Rien ici')+'<p>Pas de contenu de ce type pour ce module. Reviens à l\'accueil et choisis « Tout ».</p>'}})[view]?.()}
 A.addEventListener('click',ev=>{const b=ev.target.closest('[data-a],[data-mod],[data-o],[data-l],[data-r],[data-pt],[data-lb],[data-sch],[data-cas],[data-co],[data-etp],[data-eo],[data-ex],[data-xo],[data-fi]');if(!b)return;const d=b.dataset;
  if(d.mod!=null){S.mod=+d.mod;save();return render()}
@@ -2336,6 +2336,7 @@ A.addEventListener('click',ev=>{const b=ev.target.closest('[data-a],[data-mod],[
  if(a=='enext'){G.i++;G.done=false;G.o=null;return render()}
  if(a=='gloss')return go('gloss');
  if(a=='fiches')return go('fiList');
+ if(a=='fitest'&&G.f.ex){const L=exQs(G.f.ex);return startQuiz('exf',L,'Questions : '+G.f.t)}
  if(a=='fitest')return startQuiz('fiche',[...QCM,...VF].filter(x=>!x.u&&(G.f.m==9?isPh(x):x.m==G.f.m)),'Fiche : '+MODS[G.f.m]);
  if(a=='add')return go('add');
  if(a=='gen')return generate('texte');
@@ -2641,6 +2642,9 @@ function aniInit(){document.querySelectorAll('.ani').forEach(el=>{const F=aniFra
  const show=()=>{el.querySelector('.av').innerHTML=F[i].h;el.querySelector('.ac').innerHTML=hl(esc(F[i].c||''));el.querySelector('.an').textContent=(i+1)+'/'+F.length;el.querySelector('.adots').innerHTML=F.map((_,k)=>`<i class="${k==i?'on':''}"></i>`).join('');el.querySelector('[data-ac=t]').textContent=run?'❚❚':(i==F.length-1?'↺':'▶︎ lecture');sched()};
  const sched=()=>{clearTimeout(tm);if(!run)return;tm=setTimeout(()=>{if(!document.body.contains(el))return;if(i<F.length-1){i++;show()}else{run=false;show()}},/calc/.test(F[i].h)?10000:8000)};
  el.addEventListener('click',ev=>{const b=ev.target.closest('[data-ac]');if(!b)return;ev.stopPropagation();const a=b.dataset.ac;if(a=='p'){i=Math.max(0,i-1);}else if(a=='n'){i=Math.min(F.length-1,i+1)}else{if(!run&&i==F.length-1)i=0;run=!run}show()});show()})}
+const EXRX={echo:/échograph|\bETT\b|\bE\/e|\bE\/A\b|strain|TAPSE/i,ktd:/cathétérisme droit|KT droit|\bKTD\b|Swan|PAPO|thermodilution|\bFick\b|\bRVP\b|\bGTP\b|\bDPG\b|wedge|test de remplissage/i,coro:/coronarograph|\bstent|contraste iod|artère radiale|KT gauche|cathétérisme gauche/i,tdm6:/TDM6|marche de 6|6 minutes/i,cpet:/CPET|ergospiro|\bVO2|\bSV1\b|VE\/VCO2|Weber|seuil ventilatoire/i};
+function exQs(id){const e=EXAMS.find(x=>x.id==id);const st=(e?e.steps:[]).filter(s=>s.q&&s.o).map((s,k)=>({m:1,id:'x'+id+k,q:s.q,o:s.o,a:s.a,e:s.e,s:'Examen animé'}));
+ const rx=EXRX[id];const more=rx?[...QCM,...VF].filter(x=>!x.u&&rx.test((x.q||x.s||'')+' '+(x.o||[]).join(' '))):[];return st.concat(more)}
 render();
 }
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
