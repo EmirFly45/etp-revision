@@ -102,7 +102,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 @media(max-width:380px){.two{grid-template-columns:1fr}.lst{grid-template-columns:1fr}}
 .ab{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(125,17,40,.06);font-size:13.5px;line-height:1.45}.ab>b{display:block;margin-bottom:4px;color:var(--bord,#7d1128)}.ab span{display:block}.ab span b{display:inline;margin-right:6px;color:inherit}
 .bil{border-left:4px solid var(--ok);padding-left:8px}.bil.kob{border-left-color:var(--ko)}</style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v42</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v43</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -1881,6 +1881,197 @@ const iec=F("IEC, sartans et ARNI");if(iec)iec.b=[
 "« Ne prenez **pas d'anti-inflammatoire** sans demander. »"];
 /* fiches d'une seule classe : toutes les rubriques gardent la même couleur */
 FICHES.forEach(f=>{if(f.m==9&&f!==iec&&f.t.indexOf('Autres médicaments')<0)f.b=f.b.map(l=>l.startsWith('# ')?'#'+l:l)});
+}
+/* Interactions médicamenteuses (cours Larock M2 + Mouzon), demande d'Amir 2026-12-11 : rubrique « Interactions » dans chaque fiche pharmaco + fiche complète */
+{const F=t=>FICHES.find(f=>f.m==9&&f.t.indexOf(t)==0);
+const ins=(f,before,lines)=>{if(!f)return;let i=before?f.b.findIndex(l=>l.indexOf(before)==0):-1;if(i<0)i=f.b.length;f.b.splice(i,0,...lines)};
+const H="## Interactions (cours de Larock)";
+const iec=F("IEC, sartans et ARNI");
+ins(iec,"# Sartans",[H,
+"+ **diurétique** (furosémide, thiazidique) → !!hypotension orthostatique!! : l'interaction **n° 1 à la sortie** de l'hôpital (37,8 % des patients).",
+"+ **spironolactone ou éplérénone** (ARM) → !!hyperkaliémie!! (interaction **majeure**, 16 % des patients).",
+"+ **potassium** (sels de régime au K+, suppléments) → !!hyperkaliémie!! : **contre-indiqué**.",
+"+ **ARNI (Entresto)** → !!angio-œdème!! : jamais ensemble, 36 h sans IEC avant l'Entresto.",
+"+ **racécadotril** (Tiorfix, contre la diarrhée) → !!angio-œdème!! : à éviter.",
+"+ **AINS** (ibuprofène, diclofénac…) → **rein abîmé**, K+ qui monte, IEC moins efficace.",
+"Autres qui font monter le K+ : **héparines/HBPM** (surtout > 7 jours), **triméthoprime** (Bactrim), **ciclosporine, tacrolimus**, plantes (**prêle, pissenlit, luzerne, ortie**).",
+"Les IEC sont éliminés par le **rein** : peu d'interactions par le foie ; le danger vient surtout des **effets qui s'additionnent** (K+, rein, tension)."]);
+ins(iec,"# ARNI",[H,
+"Les mêmes que l'IEC : + **ARM**, **potassium**, **AINS** → !!hyperkaliémie!!, rein abîmé.",
+"+ **diurétique** → !!hypotension!!.",
+"!!+ IEC : non recommandé!! (hyperkaliémie, insuffisance rénale) ; et !!IEC + sartan + ARM!! ensemble : **contre-indiqué**.",
+"**Losartan, candésartan** passent par le foie (cytochrome **CYP2C9**) ; **valsartan** surtout éliminé tel quel."]);
+ins(iec,"# Message au patient",[H,
+"!!+ IEC : interdit!! (angio-œdème) → arrêter l'IEC **36 h avant**.",
+"+ **racécadotril** (Tiorfix) → !!angio-œdème!!.",
+"+ **ARM, potassium, AINS** → !!hyperkaliémie!!.",
+"Seuil d'arrêt du cours : **K+ > 5,5 mmol/L avec l'ARNI** (> 6,0 pour les autres) ; **DFG < 30** mL/min/1,73 m²."]);
+
+const bb=F("Bêtabloquants");
+ins(bb,"## Message au patient",[H,
+"+ **autres médicaments qui ralentissent le cœur** → !!bradycardie!! :",
+"**amiodarone** (Cordarone), **digoxine** (Lanoxin), **ivabradine** (Procoralan) ;",
+"**diltiazem** (Tildiem), **vérapamil** (Isoptine) ;",
+"**clonidine** (Catapressan), **moxonidine** (Moxon) ;",
+"**gouttes pour les yeux** (glaucome : bêtabloquant en collyre, pilocarpine, brimonidine) ;",
+"médicaments **Alzheimer** : donépézil, rivastigmine, galantamine ;",
+"aussi : **ticagrélor** (Brilique), opiacés (méthadone, fentanyl), lithium.",
+"Conduite : **pouls > 50 sans symptôme** → on ne change rien ; sinon **dose de BB ÷ 2** (arrêt rarement nécessaire) + **ECG** (exclure un bloc AV).",
+"+ **antidiabétiques** → **moins bon contrôle de la glycémie** (7,5 % des patients).",
+"+ **Ventolin** (salbutamol) et asthme/BPCO → préférer un BB **cardiosélectif** : bisoprolol, métoprolol, nébivolol.",
+"Foie : métoprolol, carvédilol, nébivolol passent par le **CYP2D6** ; l'**amiodarone bloque ce cytochrome** → BB qui s'accumule."]);
+
+const arm=F("ARM");
+ins(arm,"## Message au patient",[H,
+"+ **IEC, sartan ou ARNI** → !!hyperkaliémie!! (interaction **majeure**).",
+"+ **sels de régime au K+**, suppléments de K+, **AINS**, **triméthoprime** (Bactrim), **héparines** → !!hyperkaliémie!!.",
+"+ **AVK** (Sintrom, Marcoumar) → la spironolactone **diminue l'effet de l'anticoagulant** (9,3 % des patients) : surveiller l'INR.",
+"**Éplérénone** éliminée par le **CYP3A4** : un bloqueur de ce cytochrome (ex. **clarithromycine**, antifongiques azolés) la fait **s'accumuler** → K+ ↑.",
+"Spironolactone **> 25-50 mg/jour** dans l'IC = **souvent une erreur** (cours de Larock).",
+"Conduite si K+ haut : ≤ 5,5 sans symptôme → rien ; sinon dose **÷ 2**, **l'ARM en premier** ; arrêt si **> 6,0**."]);
+
+const sg=F("iSGLT2");
+ins(sg,"## Message au patient",[H,
+"+ **insuline** ou **sulfamide** (gliclazide/Uni Diamicron, glimépiride/Amarylle) → !!hypoglycémie!! : surveiller la glycémie, dose parfois à baisser.",
+"+ **insuline** et jeûne, chirurgie, infection, alcool, effort prolongé → !!acidocétose!! **même avec une glycémie normale** : y penser !",
+"+ **diurétique** → !!déshydratation!!, insuffisance rénale aiguë, hypotension (âgés, fragiles) : **revoir la dose de diurétique et les boissons** quand on commence l'iSGLT2.",
+"Chirurgie majeure programmée : **stop 72-96 h avant**.",
+"Acidocétose prouvée : **arrêt définitif** (risque de récidive).",
+"Arrêt si **DFG < 25** mL/min/1,73 m² (dapagliflozine)."]);
+
+const di=F("Diurétiques");
+ins(di,"## Message au patient",[H,
+"+ **IEC** → !!hypotension orthostatique!! (n° 1 à la sortie).",
+"+ **AINS** ou **corticoïdes** → **rétention de sel et d'eau** : le diurétique marche moins bien, risque de décompensation (cours de Mouzon).",
+"+ **iSGLT2** → !!déshydratation!! : revoir la dose du diurétique.",
+"+ **clopidogrel** (Plavix) → **plus de toxicité** du diurétique de l'anse (5,5 % des patients).",
+"K+ bas (hypokaliémie) → **digoxine plus toxique** et **arythmies**.",
+"Na bas (< 130) aggravé par : **antidépresseurs** (ISRS), **antiépileptiques** (carbamazépine…), **IPP** (oméprazole, pantoprazole), **amiodarone**, **tramadol**.",
+"Conduite hyponatrémie : boissons **< 1,5 L/jour** ; si symptômes ou Na < 120 sans surcharge → **↓ diurétique** (le **thiazidique en premier**)."]);
+
+const au=F("Autres médicaments");
+ins(au,"# Digoxine",["## Interactions",
+"Éliminée par le **CYP3A4** : un bloqueur (ex. **clarithromycine**, antifongiques azolés) la fait **s'accumuler** → !!bradycardie!!, phosphènes.",
+"+ **BB, amiodarone, digoxine, diltiazem, vérapamil** → !!bradycardie!!."]);
+ins(au,"# Vériciguat",["## Interactions",
+"Transportée par la **P-gp** : l'**amiodarone** la bloque → digoxine qui monte → !!intoxication!!.",
+"+ **diurétiques** (K+ bas) → !!intoxication digitalique!! et arythmies.",
+"+ **BB, ivabradine, amiodarone** → !!bradycardie!!."]);
+
+const ac=F("Anticoagulants");
+ins(ac,"## Message au patient",[H,
+"!!AOD + un autre anticoagulant : contre-indication absolue!! (sauf au moment du changement AOD ↔ AVK).",
+"AVK + HBPM/héparine : **chevauchement seulement au début** ; jamais d'autre anticoagulant si **INR > 2**.",
+"+ **aspirine, clopidogrel** (Plavix), **AINS** → !!saignement!!.",
+"+ **antidépresseurs** : ISRS (fluoxétine, paroxétine, sertraline, citalopram, escitalopram), IRSN (duloxétine, venlafaxine) → !!saignement!!.",
+"+ **plantes** : ail, ginkgo biloba, ginseng, gingembre, curcuma → !!saignement!!.",
+"+ **amiodarone** → AVK : !!saignement!! (4,5 % des patients) ; AOD : taux sanguin ↑ (rivaroxaban + 36 %, édoxaban + 40 %, dabigatran + 60 %).",
+"+ **spironolactone** → AVK **moins efficace**.",
+"AOD + **bloqueurs forts** CYP3A4/P-gp (antifongiques azolés, antirétroviraux VIH, ciclosporine) → **non recommandé**.",
+"AOD + **bloqueurs modérés** (amiodarone, vérapamil, diltiazem, macrolides) → **prudence** si âgé, petit poids, rein faible.",
+"AOD + **inducteurs** (rifampicine, **millepertuis**, carbamazépine, phénytoïne, phénobarbital) → AOD **moins efficace** → !!caillot!! : à éviter."]);
+
+const ev=F("Médicaments à éviter");if(ev)ev.b=ev.b.map(l=>l.indexOf("# Interactions fréquentes")>=0?l+" → voir la fiche « Interactions médicamenteuses »":l);
+
+FICHES.push({m:9,t:"Interactions médicamenteuses (tout le cours)",s:"Cours M2 – Larock & Sneyers (pharmacie clinique)",b:[
+"# Les chiffres",
+"À la sortie de l'hôpital, **88,8 %** des patients IC ont **au moins 1 interaction** (en moyenne **3**).",
+"Patients âgés : **93,3 %**.",
+"**4 interactions sur 5** = effets qui s'additionnent (pharmacodynamique) ; **1 sur 5** = foie/rein (pharmacocinétique).",
+"Les plus souvent en cause dans les interactions graves : **IEC**, **diurétiques épargneurs de K+** (spironolactone), **AVK et HBPM**, **amiodarone**.",
+"# Qui est à risque ?",
+"**Beaucoup de médicaments**, **âge**, **rein** ou **foie** qui fonctionnent mal, profil génétique.",
+"**Changement de traitement**, **plusieurs prescripteurs**, médicaments **sans ordonnance**.",
+"# Les 2 mécanismes",
+"**Pharmacodynamique (PD)** = ce que le médicament fait au corps : effets qui **s'additionnent** (1 + 1 = 2 ou plus) ou qui **s'annulent** (1 + 1 = 0). Vrai pour **toute la classe**.",
+"**Pharmacocinétique (PK)** = ce que le corps fait au médicament : absorption, foie, rein. **Pas** valable pour toute la classe (chaque molécule est différente).",
+"# Hyperkaliémie (K+ > 5 mmol/L)",
+"## Médicaments en cause",
+"**Spironolactone**, **IEC, sartans, ARNI**, **AINS**, **sels de régime** (pauvres en Na, riches en K), plantes (prêle, pissenlit, luzerne, ortie), digoxine (surdosage), triméthoprime, **ciclosporine, tacrolimus**, **héparines/HBPM** (> 7 jours), érythropoïétine.",
+"## Patients à risque",
+"Rein moyen à sévère, **> 65 ans**, **diabète**, insuffisance surrénalienne.",
+"## Signes d'alerte",
+"Souvent **aucun** ; nausées, vomissements, **faiblesse musculaire**, fourmillements (bouche, mains, pieds), !!troubles du rythme!!.",
+"## Conduite",
+"!!IEC + sartan + ARM!! ou !!ARNI + IEC!! : **contre-indiqués** (36 h sans IEC avant l'Entresto).",
+"**Sels de K+ : contre-indiqués.**",
+"K+ ≤ 5,5 sans symptôme → **rien ne change**.",
+"Sinon → doses **÷ 2** (d'abord l'ARM, puis IEC/sartan/ARNI).",
+"Arrêt si K+ **> 6,0** (> **5,5** avec l'ARNI).",
+"Chélateurs : **Lokelma** (1er choix ; 400 mg de Na par sachet de 5 g), **Veltassa** (surveiller le Mg), **Kayexalate** (à 3 h des autres médicaments ; pas au long cours : nécrose intestinale).",
+"!!K+ menaçant!! (hôpital) : calcium IV, insuline + glucose, diurétique ou dialyse + chélateur, ± salbutamol (Ventolin), ± bicarbonate.",
+"# Rein abîmé (néphrotoxicité)",
+"## Médicaments en cause",
+"**IEC, sartans, ARNI, ARM, diurétiques, gliflozines**, **AINS**, antibiotiques (vancomycine, aminosides, quinolones), antiviraux (ganciclovir, valaciclovir), **ciclosporine, tacrolimus**, **produits de contraste iodés**.",
+"## Signes d'alerte",
+"Souvent rien ; **soif**, malaise, œdèmes, HTA.",
+"## Conduite",
+"Patient à risque : **déshydratation**. Si nausées, vomissements, **forte chaleur**, fièvre, transpiration → **↓ dose** (sur avis).",
+"Créatinine **+ < 50 %** → rien ne change.",
+"Arrêt si créatinine **+ > 100 %** ou DFG **< 20** (< 25 dapagliflozine, < 30 ARNI).",
+"# Hypotension (TAs < 110, TAd < 60 mmHg)",
+"## Médicaments en cause",
+"**IEC, sartans, ARNI, BB, diurétiques, gliflozines**, antihypertenseurs, **médicaments Parkinson** (lévodopa, pramipexole, ropinirole), **neuroleptiques**, antidépresseurs **tricycliques**, **tamsulosine** (prostate), baclofène, **opiacés**, sétrons (ondansétron).",
+"## Signes d'alerte",
+"**Vertiges** (+++), hypotension en se levant, !!chutes!!, confusion, fatigue, syncope.",
+"## Conduite",
+"Commencer chez un patient **stable** : « **start low, go slow** ».",
+"Sans symptôme → rien ne change ; les vertiges **s'améliorent avec le temps** (rassurer).",
+"Supprimer les **autres hypotenseurs** ; ↓ diurétique si pas de congestion ; ↓ médicaments de l'IC = **très rarement** nécessaire.",
+"# Bradycardie (pouls < 60/min)",
+"## Médicaments en cause",
+"**BB**, **amiodarone**, **digoxine**, **ivabradine**, diltiazem, vérapamil, clonidine, moxonidine, **collyres** (glaucome), médicaments **Alzheimer**, opiacés, lithium, ticagrélor.",
+"## Conduite",
+"Pouls **> 50 sans symptôme** → rien ne change, **éduquer**.",
+"Sinon → **BB ÷ 2** + **ECG** (bloc AV ?).",
+"# Hyponatrémie (Na < 130 mmol/L)",
+"## Médicaments en cause",
+"**Diurétiques, IEC, sartans**, **amiodarone**, **IPP**, préparations pour coloscopie, **antidépresseurs** (ISRS), **antiépileptiques**, neuroleptiques, sulfamides, AINS, corticoïdes, **tramadol**.",
+"## Signes d'alerte",
+"Souvent rien ; nausées, malaises, **troubles de l'équilibre**, maux de tête, somnolence, **confusion** ; rarement convulsions, coma.",
+"## Conduite",
+"Boissons **< 1,5 L/jour**.",
+"Prise de sang (urée, créatinine, ions) : au début, **1-2 semaines** après chaque changement, puis **3-4 fois/an**.",
+"Si symptômes ou Na < 120 : ↓ diurétique (**thiazidique** d'abord) si pas de surcharge ; restriction d'eau si surcharge.",
+"# Douleurs musculaires (statines)",
+"## Médicaments en cause",
+"**Statines** (simvastatine, atorvastatine…), fibrates, ézétimibe, **levure de riz rouge**, ciclosporine, tacrolimus, colchicine…",
+"## Signes d'alerte",
+"**Douleurs, crampes, faiblesse** des grands muscles des 2 côtés ; !!urines brunes!! (rhabdomyolyse).",
+"## Conduite",
+"Le patient **signale** ; **pas d'arrêt sans avis**.",
+"Doser la **vitamine D** ; **CK** seulement si symptômes.",
+"La **coenzyme Q10 n'aide pas**.",
+"# Saignement",
+"## Médicaments en cause",
+"**Anticoagulants** entre eux, **antiagrégants** (aspirine, clopidogrel), **AINS**, **ISRS/IRSN**, plantes (**ail, ginkgo, ginseng, gingembre, curcuma**), **amiodarone** + AVK.",
+"## Conduite",
+"!!AOD + autre anticoagulant : contre-indiqué!! ; AVK : pas d'autre anticoagulant si **INR > 2**.",
+"Revoir **l'antiagrégant** (est-il encore utile ?).",
+"# Autres à garder en tête",
+"**Angio-œdème** : IEC, ARNI, **racécadotril** (Tiorfix) → ne pas les associer.",
+"**Bronchospasme** : BB = contre-indication **relative** dans l'asthme et la BPCO → BB **cardiosélectif**.",
+"**Diabète** : iSGLT2 + insuline ou sulfamide → !!hypoglycémie!! ; iSGLT2 + insuline → !!acidocétose!! (stop **72-96 h** avant une chirurgie majeure).",
+"# Le foie : les cytochromes (CYP)",
+"Le foie transforme les médicaments grâce à des enzymes, les **cytochromes P450** (3A4, 2D6, 2C9, 1A2…).",
+"2 médicaments sur **des cytochromes différents** → **pas d'interaction** (ex. simvastatine 3A4 + métoprolol 2D6).",
+"2 médicaments sur **le même** cytochrome → **compétition** : le plus faible **s'accumule** (toxicité).",
+"**Inhibiteur** (ex. **clarithromycine** + ivabradine) → l'autre **s'accumule** → **toxicité**.",
+"**Inducteur** (ex. **millepertuis** + simvastatine) → l'autre est **détruit plus vite** → **inefficace** (en quelques jours à 2-3 semaines).",
+"Effet maximal après **5 demi-vies**, et il faut **5 demi-vies** après l'arrêt pour revenir à la normale.",
+"**Amiodarone** = bloque **plusieurs** cytochromes (2C9, 2D6, 3A4) et la **P-gp** → interactions avec AVK, AOD, digoxine, BB.",
+"# Top 10 à la sortie (% des patients)",
+"1. **IEC + diurétique** → hypotension orthostatique (37,8 %).",
+"2. **IEC + spironolactone** → !!hyperkaliémie!! (16 %).",
+"3. **AVK + spironolactone** → anticoagulation ↓ (9,3 %).",
+"4. **Aspirine + HBPM** → !!saignement!! (8,5 %).",
+"5. **Antidiabétique + BB** → glycémie moins contrôlée (7,5 %).",
+"6. **Aspirine + clopidogrel** → saignement (7,5 %).",
+"7. **Clopidogrel + diurétique de l'anse** → toxicité du diurétique (5,5 %).",
+"8. **HBPM + AVK** → !!saignement!! (5,3 %).",
+"9. **IEC + potassium** → !!hyperkaliémie!! (5,0 %).",
+"10. **Amiodarone + AVK** → !!saignement!! (4,5 %).",
+"! Rôle infirmier : faire la **liste complète** (avec ordonnance, sans ordonnance, plantes, autres médecins), connaître les **signes d'alerte**, et les apprendre au patient."]});
 }
 
 // Explications détaillées (remplacent les courtes)
