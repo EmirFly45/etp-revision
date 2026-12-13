@@ -119,7 +119,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 .exhub details.fic>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--soft)}
 .exhub details.fic>summary::-webkit-details-marker{display:none}.exhub details.fic>summary::after{content:'▾';margin-left:auto}.exhub details.fic[open]>summary::after{content:'▴'}
 </style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v52</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v53</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -2820,6 +2820,7 @@ function exView(){const g=G,e=g.e,st=e.steps[g.i];
 
 /* ===== Animations dans les fiches examens (demande d'Amir 2026-12-11) : ligne « @ id » dans une fiche ===== */
 const AT=(x,y,t,c='var(--acc)',a='start',s=12)=>`<text x="${x}" y="${y}" text-anchor="${a}" style="font:700 ${s}px 'Atkinson Hyperlegible',sans-serif;fill:${c};paint-order:stroke;stroke:light-dark(#fff,#1f191b);stroke-width:3px">${t}</text>`;
+const ATk=(x,y,t,c='#fff',a='start',z=12)=>`<text x="${x}" y="${y}" text-anchor="${a}" style="font:700 ${z}px 'Atkinson Hyperlegible',sans-serif;fill:${c};paint-order:stroke;stroke:#000;stroke-width:3px">${t}</text>`;
 const AF=(t,b)=>`<g opacity="0"><set attributeName="opacity" to="1" begin="${b}s" fill="freeze"/>${t}</g>`;
 const SKIN='light-dark(#f2d3c0,#6b4a3c)',SKD='light-dark(#d9ad95,#8a6450)';
 const ANX={
@@ -2854,12 +2855,12 @@ ktdin:{c:"Accès par la **veine jugulaire interne droite** (sinon fémorale ou p
  <circle cx="190" cy="74" r="5" fill="none" stroke="#c62828" stroke-width="2"><animate attributeName="r" values="4;9;4" dur="1.2s" repeatCount="indefinite"/></circle>
  ${AT(100,84,'veine jugulaire','#1565c0','start',11)}${AT(100,98,'interne droite','#1565c0','start',11)}${AT(268,140,'ballon (jaune)','#ef6c00','start',11)}${AT(268,154,'flotte : OD → VD → AP','#ef6c00','start',11)}${AT(392,24,'Monitoring : ECG, TA, SpO2','var(--mut)','end',11)}${AT(392,40,'Zéro à mi-thorax','var(--mut)','end',11)}</svg>`},
 tdcmp:{c:"Lire la courbe de **thermodilution** : **débit élevé** → le froid est vite emporté → **petite aire** sous la courbe. **Débit bas** → le froid traîne → **grande aire**. On fait **3 mesures** à **moins de 10 %** d'écart. Faussée par un **shunt** ou une **fuite tricuspide**.",
- h:`<svg viewBox="0 0 400 260"><rect width="400" height="260" fill="#0f1512"/><path d="M40 210 H 380 M40 210 V 20" stroke="#4b5d55" stroke-width="1.5"/>
- ${AT(46,236,'temps →','#8ef0b8','start',11)}${AT(46,16,'baisse de température','#8ef0b8','start',11)}
- <path d="M50 210 C 60 210 70 70 90 72 C 112 74 120 200 170 206 L 380 210" fill="rgba(61,255,143,.25)" stroke="#3dff8f" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="2s" fill="freeze"/></path>
- <path d="M50 210 C 70 210 100 110 140 112 C 190 114 240 190 330 204 L 380 210" fill="rgba(255,167,38,.22)" stroke="#ffa726" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" begin="2.2s" dur="2.4s" fill="freeze"/></path>
- ${AF(AT(104,60,'débit ÉLEVÉ : petite aire','#3dff8f','start',12),1.6)}${AF(AT(170,100,'débit BAS : grande aire','#ffa726','start',12),4.2)}
- ${AF(AT(380,250,'Débit = inverse de l\'aire sous la courbe','#fff','end',12),5)}</svg>`},
+ h:`<svg viewBox="0 0 400 300"><rect width="400" height="300" rx="8" fill="#0f1512"/><path d="M44 200 H 388 M44 200 V 36" stroke="#6b8278" stroke-width="2"/><path d="M380 194 L 390 200 L 380 206 M38 44 L 44 34 L 50 44" fill="none" stroke="#6b8278" stroke-width="2"/>
+ ${ATk(388,220,'temps →','#cfe9dc','end',14)}${ATk(52,28,'↓ refroidissement du sang','#cfe9dc','start',14)}
+ <path d="M54 200 C 64 200 74 64 94 66 C 116 68 124 192 174 196 L 384 200" fill="rgba(61,255,143,.28)" stroke="#3dff8f" stroke-width="3.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="2s" fill="freeze"/></path>
+ <path d="M54 200 C 74 200 104 108 144 110 C 194 112 244 182 334 194 L 384 200" fill="rgba(255,167,38,.25)" stroke="#ffa726" stroke-width="3.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" begin="2.2s" dur="2.4s" fill="freeze"/></path>
+ ${AF(ATk(108,58,'Débit ÉLEVÉ','#3dff8f','start',15)+ATk(108,76,'→ petite aire','#3dff8f','start',14),1.6)}${AF(ATk(196,116,'Débit BAS','#ffb74d','start',15)+ATk(196,134,'→ grande aire','#ffb74d','start',14),4.2)}
+ ${AF(`<rect x="44" y="232" width="344" height="54" rx="10" fill="#1d2a24" stroke="#3dff8f" stroke-width="1.5"/>${ATk(216,255,'Débit cardiaque = l\'inverse','#ffffff','middle',15)}${ATk(216,276,'de l\'aire sous la courbe','#ffffff','middle',15)}`,5)}</svg>`},
 fick2:{c:"**Fick** = le corps consomme une quantité d'O2 (**VO2**). Plus le **débit** est **bas**, plus chaque litre de sang doit **céder d'O2** → le sang revient **plus pauvre** (SvO2 ↓). **DC = VO2 ÷ (CaO2 − CvO2)**.",
  h:`<svg viewBox="0 0 400 250"><rect width="400" height="250" fill="light-dark(#f7f2f3,#1f191b)"/>
  <rect x="150" y="90" width="100" height="70" rx="16" fill="light-dark(#e8eaf6,#283046)" stroke="#5c6bc0" stroke-width="2"/>${AT(200,122,'organes','#3949ab','middle')}${AT(200,140,'consomment l\'O2 (VO2)','#3949ab','middle',10)}
@@ -3073,11 +3074,18 @@ FICHES.push(
 "# Holter","ECG **enregistré en continu** pour attraper un trouble du rythme qui va et vient."]});
 /* ===== HeartMate 3 (LVAD) : animations anatomiques (cours Roussoulières + De Munck, M2) 2026-12-13 ===== */
 const HMG=`<defs><linearGradient id="tiG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eceff1"/><stop offset=".5" stop-color="#9ea7ad"/><stop offset="1" stop-color="#5f6a70"/></linearGradient><pattern id="grf" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#cfd8dc"/><rect width="3" height="6" fill="#b0bec5"/></pattern></defs>`;
+/* valves cardiaques bien visibles (v53) : feuillets qui s'ouvrent et se ferment, synchronisés avec le battement */
+const VLF=(x,y,ang,w,openSys,n,col,bx,by)=>{const h=w*.75,c=`M${-w/2} 0 Q ${-w/4} 4 -1 3 M${w/2} 0 Q ${w/4} 4 1 3`,o=`M${-w/2} 0 Q ${-w/2+1} ${h/2} ${-w/2+4} ${h} M${w/2} 0 Q ${w/2-1} ${h/2} ${w/2-4} ${h}`;
+ const v=openSys?`${o};${o};${c};${c}`:`${c};${c};${o};${o}`;const an=`<animate attributeName="d" values="${v}" keyTimes="0;.4;.5;1" dur=".9s" repeatCount="indefinite"/>`;
+ return `<g transform="translate(${x} ${y}) rotate(${ang})"><circle r="${w/2+5}" fill="${col}" opacity=".28"/><circle r="${w/2+5}" fill="none" stroke="${col}" stroke-width="2"/><path d="${c}" fill="none" stroke="#3e2723" stroke-width="6.5" stroke-linecap="round">${an}</path><path d="${c}" fill="none" stroke="#fffde7" stroke-width="3.5" stroke-linecap="round">${an}</path></g>`+(n?`<circle cx="${bx}" cy="${by}" r="9" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${bx}" y="${by+4.5}" text-anchor="middle" style="font:700 12.5px 'Atkinson Hyperlegible',sans-serif;fill:#fff">${n}</text>`:'')};
+const VCOL=['#1565c0','#00838f','#c62828','#ad1457'];
+const VALVES=(lab=true)=>VLF(174,214,-35,22,false,lab&&1,VCOL[0],150,236)+VLF(232,198,180,18,true,lab&&2,VCOL[1],254,206)+VLF(284,184,0,26,false,lab&&3,VCOL[2],310,192)+VLF(206,184,180,20,true,lab&&4,VCOL[3],226,170);
+const VLEG=(y)=>`<rect x="6" y="${y}" width="388" height="46" rx="9" fill="light-dark(#fff,#2a2326)" stroke="light-dark(#e3d6d9,#4a3d41)"/>`+[['tricuspide : OD → VD',0,14,y+19],['pulmonaire : VD → AP',1,206,y+19],['mitrale : OG → VG',2,14,y+38],['aortique : VG → aorte',3,206,y+38]].map(([t,i,x,yy])=>`<circle cx="${x+8}" cy="${yy-4}" r="8" fill="${VCOL[i]}"/><text x="${x+8}" y="${yy}" text-anchor="middle" style="font:700 11px 'Atkinson Hyperlegible',sans-serif;fill:#fff">${i+1}</text>`+AT(x+21,yy,'valve '+t,VCOL[i],'start',11.5)).join('');
 const HM_IN='M300 338 L 296 300 C 294 280 288 262 286 246';
 const HM_OUT='M346 332 C 392 310 394 190 368 160 C 340 128 262 132 214 136';
 const HM_FLOW='M290 238 L 296 300 L 318 336 L 346 332 C 392 310 394 190 368 160 C 340 128 262 132 214 136 C 200 110 196 72 214 52 C 232 40 256 40 268 50';
 const HMPUMP=(spin=true,s=1)=>`<g transform="translate(318 340) scale(${s})"><ellipse cx="0" cy="0" rx="32" ry="26" fill="url(#tiG)" stroke="#455a64" stroke-width="2"/><circle r="15" fill="#78909c" stroke="#37474f" stroke-width="1.5"/>${spin?`<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur=".5s" repeatCount="indefinite"/>${[0,60,120,180,240,300].map(a=>`<path d="M0 0 L 13 -3" stroke="#eceff1" stroke-width="2.5" transform="rotate(${a})"/>`).join('')}</g>`:''}<circle r="3" fill="#263238"/></g>`;
-const HMBODY=(flow=true,labels=true)=>`${HMG}<g>${HEART(true)}</g>
+const HMBODY=(flow=true,labels=true)=>`${HMG}<g>${HEART(true)}${VALVES(labels)}</g>
  <path d="${HM_OUT}" fill="none" stroke="#78909c" stroke-width="12" stroke-linecap="round"/><path d="${HM_OUT}" fill="none" stroke="url(#grf)" stroke-width="9" stroke-linecap="round"/>
  <path d="${HM_IN}" fill="none" stroke="#546e7a" stroke-width="11" stroke-linecap="round"/><path d="${HM_IN}" fill="none" stroke="#b0bec5" stroke-width="6" stroke-linecap="round"/>
  ${HMPUMP(true)}
@@ -3086,7 +3094,7 @@ const HMBODY=(flow=true,labels=true)=>`${HMG}<g>${HEART(true)}</g>
  ${flow?[0,1,2,3,4].map(i=>`<circle r="5" fill="#e53935" stroke="#fff" stroke-width="1"><animateMotion dur="2.5s" begin="${i*.5}s" repeatCount="indefinite" path="${HM_FLOW}"/></circle>`).join(''):''}
  ${labels?AT(396,296,'canule d\'entrée','#37474f','end',10.5)+AT(396,309,'(pointe du VG)','#37474f','end',10.5)+AT(396,70,'greffon de sortie','#546e7a','end',11)+AT(396,84,'→ aorte ascendante','#546e7a','end',11)+AT(392,390,'pompe','#37474f','end',12)+AT(12,392,'peau','var(--mut)','start',11)+AT(70,428,'ligne percutanée → contrôleur','#37474f','start',11):''}`;
 Object.assign(ANX,{
-hm1:{h:`<svg viewBox="0 -30 400 470">${HMBODY(true,true)}${AT(10,-12,'HeartMate 3 : le sang du VG → pompe → aorte','var(--acc)','start',12)}</svg>`},
+hm1:{h:`<svg viewBox="0 -30 400 528">${HMBODY(true,true)}${VLEG(448)}${AT(10,-12,'HeartMate 3 : le sang du VG → pompe → aorte','var(--acc)','start',12)}</svg>`},
 hm2:{h:`<svg viewBox="0 0 400 300">${HMG}<rect width="400" height="300" fill="light-dark(#f7f2f3,#1f191b)"/>
  <g transform="translate(200 150)"><ellipse rx="120" ry="96" fill="url(#tiG)" stroke="#455a64" stroke-width="3"/><circle r="64" fill="#cfd8dc" stroke="#546e7a" stroke-width="2"/>
  ${[0,1,2].map(i=>`<circle r="${74+i*10}" fill="none" stroke="#7e57c2" stroke-width="1.5" stroke-dasharray="4 5" opacity=".7"><animate attributeName="stroke-dashoffset" from="0" to="-18" dur="${.6+i*.2}s" repeatCount="indefinite"/></circle>`).join('')}
@@ -3150,8 +3158,8 @@ const WAVE=(id,x,y,w,amp,c,du='1s')=>`<clipPath id="${id}"><rect x="${x}" y="${y
 const MON=(x,y,lab,val,c='#8ef0b8')=>`<rect x="${x}" y="${y}" width="84" height="44" rx="8" fill="#0f1512" stroke="#37474f"/>${ATd(x+42,y+17,lab,'#b0bec5','middle',10)}${ATd(x+42,y+36,val,c,'middle',14)}`;
 
 Object.assign(ANX,{
-hb:{h:`<svg viewBox="0 0 400 360">${BEAT(HEART(true)+DOTS(VEN,6,'#4a6fae',3)+DOTS(ART,7,'#e53935',3),220,220,.95,'.9s')}${AT(200,340,'bleu = sang pauvre en O2 (vers les poumons)','#4a6fae','middle',10.5)}${AT(200,354,'rouge = sang riche en O2 (vers le corps)','#c62828','middle',10.5)}</svg>`},
-hic:{h:`<svg viewBox="0 -30 400 390">${BEAT(HEART(true)+DOTS(ART,3,'#e53935',5),220,220,.99,'.9s')}${AT(10,-12,'IC avancée : le VG est dilaté et se contracte à peine','#c62828','start',12)}${AT(10,340,'peu de sang éjecté → débit ↓','var(--mut)','start',11)}${AT(10,354,'→ fatigue, essoufflement, organes mal irrigués','var(--mut)','start',11)}</svg>`},
+hb:{h:`<svg viewBox="0 0 400 412">${VLEG(362)}${BEAT(HEART(true)+VALVES(true)+DOTS(VEN,6,'#4a6fae',3)+DOTS(ART,7,'#e53935',3),220,220,.95,'.9s')}${AT(200,340,'bleu = sang pauvre en O2 (vers les poumons)','#4a6fae','middle',10.5)}${AT(200,354,'rouge = sang riche en O2 (vers le corps)','#c62828','middle',10.5)}</svg>`},
+hic:{h:`<svg viewBox="0 -30 400 390">${BEAT(HEART(true)+VALVES(false)+DOTS(ART,3,'#e53935',5),220,220,.99,'.9s')}${AT(10,-12,'IC avancée : le VG est dilaté et se contracte à peine','#c62828','start',12)}${AT(10,340,'peu de sang éjecté → débit ↓','var(--mut)','start',11)}${AT(10,354,'→ fatigue, essoufflement, organes mal irrigués','var(--mut)','start',11)}</svg>`},
 hi1:{h:`<svg viewBox="0 0 400 300">${HBG}<path d="M60 300 C 60 200 80 120 130 90 L 270 90 C 320 120 340 200 340 300 Z" fill="${SKIN}" stroke="${SKD}" stroke-width="2"/>
  <g transform="translate(118 105) scale(.42)">${BEAT(HEART(false),220,220,.97,'.9s')}</g>
  ${DRAW('M200 92 L 200 250','#c62828',4,.4,1.8)}${AF(AT(206,110,'sternotomie (ouverture du sternum)','#c62828','start',11),.6)}
