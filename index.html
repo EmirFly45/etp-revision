@@ -120,7 +120,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 .exhub details.fic>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--soft)}
 .exhub details.fic>summary::-webkit-details-marker{display:none}.exhub details.fic>summary::after{content:'▾';margin-left:auto}.exhub details.fic[open]>summary::after{content:'▴'}
 </style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v60</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v61</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -4252,6 +4252,23 @@ const SND=(()=>{let ctx=null;const on=()=>localStorage.getItem('etp-snd')!='0';
  A.addEventListener('click',ev=>{if(ev.target.closest('[data-a=xnext],[data-ac]'))play('step')},true);
  return {play}})();
 {const have=new Set(GRX.map(([g])=>g));[...GLOSS,...GLOSS2].forEach(g=>{if(!have.has(g))GRX.push([g,new RegExp('(^|[^A-Za-zÀ-ÿ0-9-])('+g[0].split(/\s*\/\s*/).map(p=>p.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')).join('|')+')(?![A-Za-zÀ-ÿ0-9-])')])})}
+/* ===== v61 : garder le score (stockage persistant + sauvegarde/restauration par fichier), demande d'Amir 2026-12-23 ===== */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+{const _home=home;home=function(){_home();const bars=A.querySelector('.bars');if(!bars||A.querySelector('#svbox'))return;
+const d=document.createElement('div');d.id='svbox';
+d.innerHTML=`<div class="sec">Mon score</div><div class="card"><p class="ctx">Ton score est gardé <b>dans ce navigateur, sur cet appareil</b>. Il n'est pas partagé entre ton téléphone et ton ordinateur. Sur iPhone, l'icône de l'écran d'accueil et Safari ont chacun leur propre score.<br>Fais une sauvegarde de temps en temps : si le score disparaît, tu pourras le récupérer.</p>
+<button class="cbtn" id="svexp" type="button">💾 Sauvegarder mon score</button> <button class="cbtn" id="svimp" type="button">📂 Récupérer une sauvegarde</button><input type="file" id="svfile" accept=".json,application/json" hidden><p class="ctx" id="svmsg"></p></div>`;
+bars.after(d);
+const msg=t=>{d.querySelector('#svmsg').textContent=t};
+d.querySelector('#svexp').onclick=async()=>{const dt=new Date().toISOString().slice(0,10);
+ const data=JSON.stringify({app:'etp-revision',v:1,date:dt,score:localStorage.getItem(KEY),ajouts:localStorage.getItem(KEY+'.src')});
+ const name='score-revision-etp-'+dt+'.json';
+ try{const f=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde révision ETP'});msg('Sauvegarde envoyée ✓');return}}catch(e){if(e&&e.name=='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);msg('Fichier « '+name+' » enregistré ✓ (dossier Téléchargements)')};
+d.querySelector('#svimp').onclick=()=>d.querySelector('#svfile').click();
+d.querySelector('#svfile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!='etp-revision'||!o.score)throw 0;const s=JSON.parse(o.score);const n=Object.values(s.ans||{}).reduce((t,a)=>t+a[1],0);
+ if(!confirm('Remplacer ton score actuel par celui de la sauvegarde du '+o.date+' ('+n+' réponses) ?'))return;
+ localStorage.setItem(KEY,o.score);if(o.ajouts)localStorage.setItem(KEY+'.src',o.ajouts);location.reload()}catch(e){msg('Ce fichier n\'est pas une sauvegarde de cette application.')}};r.readAsText(f)}}}
 render();
 }
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
