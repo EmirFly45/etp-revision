@@ -120,7 +120,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 .exhub details.fic>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--soft)}
 .exhub details.fic>summary::-webkit-details-marker{display:none}.exhub details.fic>summary::after{content:'▾';margin-left:auto}.exhub details.fic[open]>summary::after{content:'▴'}
 </style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v61</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v62</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -4269,6 +4269,33 @@ d.querySelector('#svimp').onclick=()=>d.querySelector('#svfile').click();
 d.querySelector('#svfile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!='etp-revision'||!o.score)throw 0;const s=JSON.parse(o.score);const n=Object.values(s.ans||{}).reduce((t,a)=>t+a[1],0);
  if(!confirm('Remplacer ton score actuel par celui de la sauvegarde du '+o.date+' ('+n+' réponses) ?'))return;
  localStorage.setItem(KEY,o.score);if(o.ajouts)localStorage.setItem(KEY+'.src',o.ajouts);location.reload()}catch(e){msg('Ce fichier n\'est pas une sauvegarde de cette application.')}};r.readAsText(f)}}}
+/* ===== v62 : score synchronisé automatiquement sur le compte Claude (copie privée claude.ai uniquement ; sans effet sur GitHub) ===== */
+{let SYNC=false;
+const mergeS=(a,b)=>{/* a = le plus récent, b = l'autre ; on ne perd aucune réponse */
+ const o=JSON.parse(JSON.stringify(a||{}));b=b||{};
+ o.ans=o.ans||{};for(const k in (b.ans||{})){const x=o.ans[k],y=b.ans[k];if(!x||((y&&y[1])||0)>((x&&x[1])||0))o.ans[k]=y}
+ o.box=o.box||{};for(const k in (b.box||{}))if(o.box[k]==null)o.box[k]=b.box[k];
+ o.seen=o.seen||{};for(const k in (b.seen||{}))if(o.seen[k]==null||b.seen[k]>o.seen[k])o.seen[k]=b.seen[k];
+ const ds=[...new Set([...(o.days||[]),...(b.days||[])])];const dv=s=>{const p=String(s).split('-').map(Number);return p[0]*1e4+p[1]*100+p[2]};
+ o.days=ds.sort((p,q)=>dv(p)-dv(q)).slice(-60);o.best=Math.max(o.best||0,b.best||0);
+ if(typeof b.tick=='number')o.tick=Math.max(o.tick||0,b.tick);return o};
+const _home2=home;home=function(){_home2();if(!SYNC)return;const bx=A.querySelector('#svbox .card');if(!bx)return;
+ bx.innerHTML='<p class="ctx">✓ Ton score est enregistré <b>tout seul</b> sur ton compte Claude. Tu retrouves le même score sur ton téléphone et sur ton ordinateur, quand tu ouvres cette copie privée.</p>'};
+(async()=>{let db,uid;try{db=await claude.use('db');const us=await claude.use('user');if(!db||!us)return;uid=await us.id();if(!uid)return}catch(e){return}
+ const ref=db.collection('data/users/'+uid+'/lists/score').doc('etat');let last=null,busy=false,again=false;
+ const push=async()=>{const j=localStorage.getItem(KEY);if(!j||j===last)return;if(busy){again=true;return}busy=true;
+  try{const t=Date.now();await ref.set({s:j,t});last=j;localStorage.setItem(KEY+'.t',String(t))}catch(e){}
+  busy=false;if(again){again=false;push()}};
+ const pull=async()=>{try{const sn=await ref.get();if(sn.metadata&&sn.metadata.fromCache)return false;
+  if(sn.exists){const r=sn.data()||{};const rs=JSON.parse(r.s||'null');if(rs){const lt=+localStorage.getItem(KEY+'.t')||0;
+   const before=JSON.stringify(S);const m=(r.t||0)>lt?mergeS(rs,S):mergeS(S,rs);S=Object.assign(S,m);save();
+   if(JSON.stringify(S)!==before&&(view=='home'))render()}}
+  return true}catch(e){return false}};
+ if(!(await pull()))return;SYNC=true;if(view=='home')render();await push();
+ setInterval(push,4000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')push();else pull().then(push)});
+ window.addEventListener('pagehide',push)})();
+}
 render();
 }
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
