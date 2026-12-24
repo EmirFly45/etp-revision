@@ -120,7 +120,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 .exhub details.fic>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--soft)}
 .exhub details.fic>summary::-webkit-details-marker{display:none}.exhub details.fic>summary::after{content:'▾';margin-left:auto}.exhub details.fic[open]>summary::after{content:'▴'}
 </style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v66</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v67</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -4795,9 +4795,9 @@ const forSpeech=t=>t.replace(/(\p{L})°/gu,'$1tion').replace(/Rɪ/g,' traitement
  .replace(/\/j\b/g,' par jour').replace(/ml\/kg\/min/g,'millilitres par kilo par minute').replace(/mmHg/g,'millimètres de mercure')
  .replace(/[ \t]+/g,' ');
 /* v66 : un seul fichier audio pour tout le cours (l'iPhone ne peut pas enchaîner 2 fichiers écran verrouillé) ; OFF = début de chaque page en secondes */
-const OFF=[0.0, 88.18, 175.49, 258.29, 330.34, 407.54, 479.62, 551.76, 624.22, 709.58, 798.72, 855.91, 914.66, 999.43, 1063.46, 1144.01, 1202.47, 1288.22, 1349.64, 1414.1, 1486.32, 1556.9, 1625.06, 1699.54, 1757.57, 1840.51, 1914.72, 2002.97, 2077.32, 2155.56, 2240.74, 2324.18, 2404.46, 2487.98, 2575.3, 2650.7, 2704.92, 2773.87];
+const OFF=[0.0, 117.14, 217.08, 299.88, 371.93, 466.56, 541.61, 626.11, 698.57, 792.91, 882.05, 939.24, 1014.14, 1104.1, 1179.22, 1267.39, 1333.92, 1423.3, 1496.83, 1569.19, 1641.41, 1733.18, 1801.34, 1875.82, 1942.54, 2048.45, 2134.2, 2239.03, 2330.16, 2417.93, 2529.29, 2632.58, 2725.27, 2808.79, 2896.1, 2976.74, 3030.96, 3105.24];
 let SP={auto:true,rate:1};const AU=new Audio();AU.preload='none';AU.setAttribute('playsinline','');
-let AUi=-1;const AUSRC='audio/cours.mp3';
+let AUi=-1;const AUSRC='audio/cours-67.mp3';
 const playing=()=>!AU.paused&&!AU.ended;
 const stopSpeak=()=>{try{AU.pause()}catch(e){}};
 const pageAt=t=>{let k=0;while(k<NAM.length-1&&t>=OFF[k+1]-0.05)k++;return k};
