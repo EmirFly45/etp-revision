@@ -120,7 +120,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 .exhub details.fic>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--soft)}
 .exhub details.fic>summary::-webkit-details-marker{display:none}.exhub details.fic>summary::after{content:'▾';margin-left:auto}.exhub details.fic[open]>summary::after{content:'▴'}
 </style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v68</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v69</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -4796,6 +4796,8 @@ const mergeS=(a,b)=>{/* a = le plus récent, b = l'autre ; on ne perd aucune ré
  const o=JSON.parse(JSON.stringify(a||{}));b=b||{};
  o.ans=o.ans||{};for(const k in (b.ans||{})){const x=o.ans[k],y=b.ans[k];if(!x||((y&&y[1])||0)>((x&&x[1])||0))o.ans[k]=y}
  o.box=o.box||{};for(const k in (b.box||{}))if(o.box[k]==null)o.box[k]=b.box[k];
+ o.dly=o.dly||{};for(const k in (b.dly||{})){const x=o.dly[k],y=b.dly[k];if(!x||(y.xp||0)>(x.xp||0))o.dly[k]=y}
+ if(b.goal&&!o.goal)o.goal=b.goal;if(b.exam&&!o.exam)o.exam=b.exam;o.bestS=Math.max(o.bestS||0,b.bestS||0);
  o.mem=o.mem||{};for(const k in (b.mem||{}))if(!o.mem[k]||(b.mem[k].t||0)>(o.mem[k].t||0))o.mem[k]=b.mem[k];
  o.seen=o.seen||{};for(const k in (b.seen||{}))if(o.seen[k]==null||b.seen[k]>o.seen[k])o.seen[k]=b.seen[k];
  const ds=[...new Set([...(o.days||[]),...(b.days||[])])];const dv=s=>{const p=String(s).split('-').map(Number);return p[0]*1e4+p[1]*100+p[2]};
@@ -4849,11 +4851,11 @@ const playIdx=i=>{AUi=i;meta(i);AU.playbackRate=SP.rate;try{AU.preservesPitch=tr
  const go2=()=>{try{AU.currentTime=OFF[i]}catch(e){}const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{})};
  if(!AU.src||!AU.src.endsWith(AUSRC)){AU.src=AUSRC;AU.preload='auto';AU.addEventListener('loadedmetadata',go2,{once:true});const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{})}else go2();
  showPage(i)};
-AU.addEventListener('timeupdate',()=>{if(AUi<0||AU.paused)return;const k=pageAt(AU.currentTime);if(k===AUi)return;
+AU.addEventListener('timeupdate',()=>{if(AUi<0||AU.paused)return;const k=pageAt(AU.currentTime);if(k===AUi)return;if(k===AUi+1)window.dispatchEvent(new CustomEvent('etp-lesson',{detail:AUi}));
  if(!SP.auto&&k>AUi){AU.pause();try{AU.currentTime=OFF[AUi+1]}catch(e){}AUi=AUi+1;return}
  AUi=k;meta(k);if(!document.hidden)showPage(k)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AUi>=0&&view=='noteRead')showPage(AUi)});
-AU.addEventListener('ended',()=>{if(view=='noteRead')render()});
+AU.addEventListener('ended',()=>{window.dispatchEvent(new CustomEvent('etp-lesson',{detail:AUi}));if(view=='noteRead')render()});
 AU.addEventListener('error',()=>{if(AU.src){alert('Impossible de lire la leçon audio. Vérifie ta connexion internet.');if(view=='noteRead')render()}});
 const speakSec=()=>playIdx(G.i);
 function notesView(){stopSpeak();let last='';A.innerHTML=head('Notes de cours IC')+
@@ -4907,7 +4909,7 @@ const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 const today=()=>dstr(new Date());const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 const M=()=>(S.mem=S.mem||{});
 const dueList=()=>Object.keys(M()).map(Number).filter(i=>MEMO[i]&&M()[i].due<=today()).sort((a,b)=>M()[a].due.localeCompare(M()[b].due)||a-b);
-const rate=(i,ok)=>{const m=M()[i]||{l:-1};const l=ok?Math.min(m.l+1,IV.length-1):0;M()[i]={l,due:addD(IV[l]),t:Date.now()};save()};
+const rate=(i,ok)=>{const m=M()[i]||{l:-1};window.dispatchEvent(new CustomEvent('etp-mem',{detail:{i,first:!M()[i]}}));const l=ok?Math.min(m.l+1,IV.length-1):0;M()[i]={l,due:addD(IV[l]),t:Date.now()};save()};
 const fmtD=s=>{const p=s.split('-');return p[2]+'/'+p[1]};
 const memHTML=(i,ctx)=>{const x=MEMO[i];if(!x)return'';const m=M()[i];
  return `<div class="card nmem"><div class="sec" style="margin-top:0">📌 À retenir</div><ul>${x.r.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${x.m?`<p class="nmn">🧩 <b>Truc pour retenir :</b> ${esc(x.m)}</p>`:''}</div>
@@ -4942,6 +4944,70 @@ A.addEventListener('click',ev=>{const b=ev.target.closest('[data-a="memDay"],[da
  if(d.a=='memDay')return go('memDay',{first:true});
  if(d.mp!=null){go('noteRead',{i:+d.mp});return A.querySelector('[data-ns="play"]')?.click()}
  if(d.mr!=null){rate(+d.mi,d.mr=='1');if(d.mc=='day'){G={first:false};render();return window.scrollTo(0,0)}render()}},true);
+}
+/* ===== v69 : objectif du jour (points, série 🔥), plan du jour en 3 tâches et planning jusqu'à l'examen ; demande d'Amir 2026-12-24 ===== */
+{
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const td=()=>ds(new Date());const dPlus=(s,n)=>{const p=s.split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]);d.setDate(d.getDate()+n);return ds(d)};
+const dDiff=(a,b)=>{const f=s=>{const p=s.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2])};return Math.round((f(b)-f(a))/864e5)};
+const JR=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const fD=s=>{const p=s.split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]);return JR[d.getDay()]+' '+p[2]+' '+MO[p[1]-1]};
+const GOALS=[[15,'Léger','≈ 8 min'],[30,'Normal','≈ 15 min'],[50,'Sérieux','≈ 25 min'],[80,'Intense','≈ 40 min']];
+const goal=()=>S.goal||30;
+const day=(d=td())=>{S.dly=S.dly||{};return S.dly[d]||(S.dly[d]={xp:0,q:0,np:0,ls:0})};
+const trim=()=>{const k=Object.keys(S.dly||{}).sort();k.slice(0,Math.max(0,k.length-90)).forEach(x=>delete S.dly[x])};
+const streak=()=>{const D=S.dly||{};let d=td(),n=0;if(!(D[d]&&D[d].xp>=goal()))d=dPlus(d,-1);while(D[d]&&D[d].xp>=goal()){n++;d=dPlus(d,-1)}return n};
+const add=(xp,f)=>{const o=day(),was=o.xp>=goal();o.xp+=xp;if(f)o[f]=(o[f]||0)+1;S.bestS=Math.max(S.bestS||0,streak());trim();save();
+ if(!was&&o.xp>=goal())toast('🎉 Objectif du jour atteint ! Série : '+streak()+' jour'+(streak()>1?'s':'')+' 🔥')};
+const toast=t=>{const e=document.createElement('div');e.className='otoast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3500)};
+/* points : bonne réponse 2, réponse fausse 1 (l'effort compte), page notée 5, leçon audio écoutée 5 */
+const _rec=rec;rec=function(id,ok){_rec(id,ok);add(ok?2:1,'q')};
+window.addEventListener('etp-mem',e=>add(5,e.detail.first?'np':null));
+window.addEventListener('etp-lesson',()=>add(5,'ls'));
+/* planning */
+const NP=NAM.length;const learned=()=>Object.keys(S.mem||{}).filter(k=>NAM[k]).length;
+const nextNew=()=>{for(let i=0;i<NP;i++)if(!(S.mem||{})[i])return i;return -1};
+const due=()=>Object.keys(S.mem||{}).filter(k=>NAM[k]&&S.mem[k].due<=td()).length;
+const perDay=()=>{const left=NP-learned();if(!left)return 0;if(!S.exam)return 1;const days=dDiff(td(),S.exam)-7;return days>0?Math.ceil(left/days):left};
+const plan=()=>{/* liste des prochains jours avec les nouvelles pages prévues */
+ const out=[];let i=0;const order=[];for(let k=0;k<NP;k++)if(!(S.mem||{})[k])order.push(k);
+ const pd=Math.max(1,perDay()),o=day();let start=0;const doneToday=Math.min(o.np||0,pd);
+ let d=td(),first=true;while(start<order.length&&out.length<120){const n=first?Math.max(0,pd-doneToday):pd;out.push([d,order.slice(start,start+n),first&&doneToday?doneToday:0]);start+=n;d=dPlus(d,1);first=false}
+ return out};
+const ring=(v,g)=>{const p=Math.min(1,v/g),r=26,c=2*Math.PI*r;return `<svg class="oring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="o0"/><circle cx="32" cy="32" r="${r}" class="o1" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle">${p>=1?'✓':Math.round(p*100)+'%'}</text></svg>`};
+const tasks=()=>{const o=day(),dn=due(),nn=nextNew(),pd=perDay();const L=[];
+ L.push({ok:dn==0,t:dn?`Révision du jour : ${dn} page${dn>1?'s':''}`:'Révision du jour : à jour',s:'Pages à revoir au bon moment',a:'data-a="memDay"'});
+ if(nn>=0){const ok=(o.np||0)>=pd;L.push({ok,t:ok?`Nouvelle leçon : faite${pd>1?' ('+o.np+'/'+pd+')':''}`:`Nouvelle leçon${pd>1?' ('+(o.np||0)+'/'+pd+')':''} : ${esc(NAM[nn].t)}`,s:ok?`En bonus, ou demain : ${esc(NAM[nn].t)}`:'Lire ou écouter, puis « Teste-toi »',a:`data-ni="${nn}"`})}
+ else L.push({ok:true,t:'Toutes les leçons sont apprises 👏',s:'Continue la révision du jour',a:'data-a="memDay"'});
+ const er=Object.keys(S.ans).filter(k=>S.ans[k][2]).length;
+ L.push({ok:(o.q||0)>=10,t:`10 questions (${Math.min(o.q||0,10)}/10)`,s:er>=5?'Commence par « Mes erreurs »':'QCM du module choisi',a:er>=5?'data-a="err"':'data-a="qcm"'});return L};
+const card=()=>{const o=day(),g=goal(),st=streak(),T=tasks();
+ return `<div class="card ocard"><div class="ohd">${ring(o.xp,g)}<div class="otx"><b>🎯 Objectif du jour</b><br><span>${Math.min(o.xp,g)} / ${g} points</span></div><div class="ostk${st?'':' off'}"><b>🔥 ${st}</b><span>jour${st>1?'s':''} de suite</span></div></div>
+ <div class="otasks">${T.map(x=>`<button class="otask${x.ok?' ok':''}" ${x.a}><span class="obox">${x.ok?'✓':''}</span><span><b>${x.t}</b><br><small>${x.s}</small></span><span>›</span></button>`).join('')}</div>
+ <button class="cbtn oplan" data-a="oplan">📅 Mon planning et mes progrès</button></div>`};
+const week=()=>{const D=S.dly||{},g=goal();let h='';for(let k=6;k>=0;k--){const d=dPlus(td(),-k),x=(D[d]||{}).xp||0;h+=`<div class="ow"><i style="height:${Math.min(100,Math.round(x*100/g))}%" class="${x>=g?'ok':''}"></i><small>${JR[new Date(Date.parse(d+'T12:00')).getDay()].slice(0,2)}</small></div>`}return `<div class="oweek">${h}</div>`};
+function planView(){const lr=learned(),pd=perDay(),P=plan(),last=P.length?P[P.length-1][0]:null;
+ const tot=Object.values(S.dly||{}).reduce((s,x)=>s+(x.xp||0),0);
+ let info;if(!S.exam)info=`Sans date d'examen : <b>1 nouvelle leçon par jour</b>${last?`, toutes apprises le <b>${fD(last)}</b>`:''}.`;
+ else{const j=dDiff(td(),S.exam);info=j<0?'La date de l\'examen est passée.':`Examen dans <b>${j} jour${j>1?'s':''}</b>. ${pd?`Il faut <b>${pd} nouvelle${pd>1?'s':''} leçon${pd>1?'s':''} par jour</b>${last?`, fini le <b>${fD(last)}</b>`:''}. `:''}Les <b>7 derniers jours</b> : révision du jour, « Mes erreurs » et un examen blanc (« Examen 2025 »).`+(j>0&&j<=7?' <b>Tu es dans la dernière semaine : place aux révisions !</b>':'')}
+ A.innerHTML=head('Mon planning')+`<div class="card"><div class="sec" style="margin-top:0">📅 Date de l'examen</div><input type="date" class="oin" id="oexam" value="${S.exam||''}" min="${td()}"><p style="margin:.6em 0 0">${info}</p></div>
+ <div class="card"><div class="sec" style="margin-top:0">🎯 Mon objectif par jour</div><div class="ogoals">${GOALS.map(([v,t,m])=>`<button class="chip${goal()==v?' on':''}" data-og="${v}">${t}<br><small>${v} pts · ${m}</small></button>`).join('')}</div>
+ <p class="ctx" style="margin:.6em 0 0">Points : bonne réponse 2, réponse fausse 1 (l'effort compte), page « Teste-toi » 5, leçon audio écoutée jusqu'au bout 5.</p></div>
+ <div class="card"><div class="sec" style="margin-top:0">📈 Mes 7 derniers jours</div>${week()}<div class="stats" style="margin:10px 0 0"><div class="stat"><b>🔥 ${streak()}</b><span>série</span></div><div class="stat"><b>${S.bestS||0}</b><span>record</span></div><div class="stat"><b>${lr}/${NP}</b><span>leçons apprises</span></div></div><p class="ctx" style="margin:.6em 0 0">${tot} points au total.</p></div>
+ <div class="card"><div class="sec" style="margin-top:0">🗓️ Les prochains jours</div>${P.length?P.slice(0,21).map(([d,L,dn])=>`<div class="oday"><b>${d==td()?'Aujourd\'hui':fD(d)}</b><ul>${dn?`<li>✅ ${dn} leçon${dn>1?'s':''} déjà faite${dn>1?'s':''}</li>`:''}${L.map(i=>`<li>📖 ${esc(NAM[i].t)}</li>`).join('')}<li>🔁 Révision du jour + 10 questions</li></ul></div>`).join('')+(P.length>21?`<p class="ctx">… puis ${P.length-21} jour${P.length-21>1?'s':''} de plus.</p>`:''):'<p>Toutes les leçons sont apprises. Chaque jour : révision du jour + 10 questions, et un examen blanc par semaine.</p>'}</div>`}
+const st3=document.createElement('style');st3.textContent=`.ocard{margin:0 0 14px;padding:14px}.ohd{display:flex;align-items:center;gap:12px}.oring{width:64px;height:64px;flex:none}.oring .o0{fill:none;stroke:var(--line);stroke-width:7}.oring .o1{fill:none;stroke:var(--ok,#0b7a5e);stroke-width:7;stroke-linecap:round}.oring text{font-size:15px;font-weight:700;fill:currentColor}
+.otx{flex:1}.otx span{opacity:.8}.ostk{text-align:center;line-height:1.1}.ostk b{font-size:1.4em;display:block}.ostk span{font-size:.75em;opacity:.8}.ostk.off{filter:grayscale(1);opacity:.6}
+.otasks{display:flex;flex-direction:column;gap:6px;margin:12px 0 8px}.otask{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:inherit;font:inherit;cursor:pointer}.otask>span:nth-child(2){flex:1;min-width:0}.otask small{opacity:.75}
+.obox{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700}.otask.ok .obox{background:var(--ok,#0b7a5e);border-color:var(--ok,#0b7a5e);color:#fff}.otask.ok b{text-decoration:line-through;opacity:.7}
+.oplan{width:100%}.otoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ok,#0b7a5e);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;z-index:99;box-shadow:0 6px 20px #0004;max-width:90vw;text-align:center}
+.oin{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit}.ogoals{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ogoals .chip{border-radius:12px;padding:8px}
+.oweek{display:flex;gap:6px;align-items:flex-end;height:90px}.ow{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}.ow i{display:block;width:100%;min-height:3px;background:var(--line);border-radius:6px 6px 2px 2px}.ow i.ok{background:var(--ok,#0b7a5e)}.ow small{font-size:.75em;opacity:.8}
+.oday{padding:8px 0;border-bottom:1px solid var(--line)}.oday ul{margin:.3em 0 0;padding-left:1.2em}`;document.head.appendChild(st3);
+const _h5=home;home=function(){_h5();const s=A.querySelector('.stats');if(s&&!A.querySelector('.ocard'))s.insertAdjacentHTML('afterend',card())};
+const _r6=render;render=function(){if(view=='oplan')return planView();return _r6()};
+A.addEventListener('click',ev=>{const b=ev.target.closest('[data-a="oplan"],[data-og]');if(!b)return;ev.stopPropagation();
+ if(b.dataset.a=='oplan')return go('oplan',{});S.goal=+b.dataset.og;save();render()},true);
+A.addEventListener('change',ev=>{if(ev.target.id=='oexam'){S.exam=ev.target.value||null;save();render()}});
 }
 render();
 }
