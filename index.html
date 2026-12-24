@@ -120,7 +120,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 .exhub details.fic>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--soft)}
 .exhub details.fic>summary::-webkit-details-marker{display:none}.exhub details.fic>summary::after{content:'▾';margin-left:auto}.exhub details.fic[open]>summary::after{content:'▴'}
 </style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v63</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v64</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -3779,6 +3779,8 @@ function home(){
  ${TEL?`<a class="cbtn" href="tel:${TEL.replace(/\s/g,'')}">📞 ${TEL}</a><a class="cbtn" href="https://wa.me/${TEL.replace(/\D/g,'')}">💬 WhatsApp</a>`:''}</div>
  <p class="note">Tout le contenu vient de tes dossiers de révision. Les chiffres sont ceux des cours : vérifie avec le protocole de Saint-Luc. Tes scores restent sur cet appareil. Version partagée hors ligne.</p>`}
 // ---- Question précédente (v56) : chaque étape garde sa réponse (g.pas[i]) ; on relit sans recompter le score
+// v64 : avant la réponse, on cache les parenthèses des choix (elles donnaient souvent la réponse)
+const sansIndice=t=>{const x=String(t).replace(/\*\*/g,'');const y=x.replace(/\s+\([^()]*\)/g,'').trim();return y.length>=2?y:x};
 const K_PAS=['done','cur','o','pick'];
 function pas(d){const g=G;g.pas=g.pas||[];g.pas[g.i]=Object.fromEntries(K_PAS.map(k=>[k,g[k]]));g.i=Math.max(0,g.i+d);const s=g.pas[g.i]||{};K_PAS.forEach(k=>g[k]=s[k]);g.done=!!g.done;g.rev=g.done;render();if(d<0||g.rev)window.scrollTo(0,0)}
 const btPrec=t=>G&&G.i>0&&!G.chrono?`<button class="go ghost" data-a="prec">◀ ${t||'Question précédente'}</button>`:'';
@@ -3792,7 +3794,7 @@ function quiz(){const g=G,x=g.qs[g.i];
  const isVF=x.q==null;
  if(!g.cur){g.cur=isVF?{o:['Vrai','Faux'],a:x.v?0:1}:(()=>{const idx=shuf(x.o.map((_,k)=>k));return{o:idx.map(k=>x.o[k]),a:idx.indexOf(x.a)}})()}
  const c=g.cur;
- const opts=c.o.map((t,k)=>{let cl='opt';if(g.done){if(k==c.a)cl+=' ok';else if(k==g.pick)cl+=' ko'}return `<button class="${cl}" data-o="${k}" ${g.done?'disabled':''}>${esc(String(t).replace(/\*\*/g,''))}</button>`}).join('');
+ const opts=c.o.map((t,k)=>{let cl='opt';if(g.done){if(k==c.a)cl+=' ok';else if(k==g.pick)cl+=' ko'}return `<button class="${cl}" data-o="${k}" ${g.done?'disabled':''}>${esc(g.done?String(t).replace(/\*\*/g,''):sansIndice(t))}</button>`}).join('');
  const fb=g.done?`<div class="fb ${g.pick==c.a?'ok':'ko'}"><b>${g.pick==c.a?'Bonne réponse':'Pas tout à fait'}${!isVF&&g.pick!=c.a?' : '+esc(String(c.o[c.a]).replace(/\*\*/g,'')):''}</b>${xpl((x.e?esc(noAns(x.e)):'')+'<small>Source : '+esc((isVF?x.src:x.s)||'')+'</small>')}</div><button class="go" data-a="next">${g.i+1<g.qs.length?'Suivante':'Voir mon score'}</button>`:'';
  A.innerHTML=head(g.title,g.chrono?`<span class="timer" id="tm">${g.left}s</span>`:`${g.i+1}/${g.qs.length}`)+`<div class="prog"><i style="width:${(g.i)/g.qs.length*100}%"></i></div>
  <div class="card"><span class="tag">${x.u?'Ajout · '+esc(isVF?x.src:x.s):x.g?(x.m?MODS[x.m]+' · ':'')+'variante':MODS[x.m]}${g.chrono?' · '+g.ok+' pts':''}</span><p class="q">${esc(isVF?x.s:x.q)}</p>${x.s=='Abréviations'?'':sig(isVF?x.s:x.q)}<div class="${isVF?'vf':''}">${opts}</div>${fb}</div>${btPrec()}`}
