@@ -120,7 +120,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 .exhub details.fic>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--soft)}
 .exhub details.fic>summary::-webkit-details-marker{display:none}.exhub details.fic>summary::after{content:'▾';margin-left:auto}.exhub details.fic[open]>summary::after{content:'▴'}
 </style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v65</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v66</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -4794,16 +4794,25 @@ const forSpeech=t=>t.replace(/(\p{L})°/gu,'$1tion').replace(/Rɪ/g,' traitement
  .replace(/♥/g,' cœur ').replace(/[①-⑨]/g,c=>' '+('①②③④⑤⑥⑦⑧⑨'.indexOf(c)+1)+', ').replace(/[💡⚠⛔✅🎯📖]/gu,' ')
  .replace(/\/j\b/g,' par jour').replace(/ml\/kg\/min/g,'millilitres par kilo par minute').replace(/mmHg/g,'millimètres de mercure')
  .replace(/[ \t]+/g,' ');
-/* v65 : vraies leçons audio (voix naturelle, style prof), écoute possible écran verrouillé */
+/* v66 : un seul fichier audio pour tout le cours (l'iPhone ne peut pas enchaîner 2 fichiers écran verrouillé) ; OFF = début de chaque page en secondes */
+const OFF=[0.0, 88.18, 175.49, 258.29, 330.34, 407.54, 479.62, 551.76, 624.22, 709.58, 798.72, 855.91, 914.66, 999.43, 1063.46, 1144.01, 1202.47, 1288.22, 1349.64, 1414.1, 1486.32, 1556.9, 1625.06, 1699.54, 1757.57, 1840.51, 1914.72, 2002.97, 2077.32, 2155.56, 2240.74, 2324.18, 2404.46, 2487.98, 2575.3, 2650.7, 2704.92, 2773.87];
 let SP={auto:true,rate:1};const AU=new Audio();AU.preload='none';AU.setAttribute('playsinline','');
-let AUi=-1;const AUsrc=i=>'audio/n'+String(i+1).padStart(2,'0')+'.mp3';
+let AUi=-1;const AUSRC='audio/cours.mp3';
 const playing=()=>!AU.paused&&!AU.ended;
 const stopSpeak=()=>{try{AU.pause()}catch(e){}};
+const pageAt=t=>{let k=0;while(k<NAM.length-1&&t>=OFF[k+1]-0.05)k++;return k};
 const meta=i=>{try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:NAM[i].t,artist:'Notes de cours IC',album:NAM[i].g});
- navigator.mediaSession.setActionHandler('nexttrack',()=>{if(AUi<NAM.length-1)playIdx(AUi+1)});navigator.mediaSession.setActionHandler('previoustrack',()=>{if(AUi>0)playIdx(AUi-1)})}}catch(e){}};
-const playIdx=i=>{AUi=i;AU.src=AUsrc(i);AU.playbackRate=SP.rate;try{AU.preservesPitch=true}catch(e){}meta(i);
- const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{});if(view=='noteRead'&&G){if(G.i!==i){G.i=i;window.scrollTo(0,0)}render()}};
-AU.addEventListener('ended',()=>{if(SP.auto&&AUi<NAM.length-1)playIdx(AUi+1);else if(view=='noteRead')render()});
+ navigator.mediaSession.setActionHandler('nexttrack',()=>{if(AUi<NAM.length-1)playIdx(AUi+1)});navigator.mediaSession.setActionHandler('previoustrack',()=>{playIdx(Math.max(0,AU.currentTime-OFF[AUi]>4?AUi:AUi-1))})}}catch(e){}};
+const showPage=i=>{if(view=='noteRead'&&G){if(G.i!==i){G.i=i;window.scrollTo(0,0)}render()}};
+const playIdx=i=>{AUi=i;meta(i);AU.playbackRate=SP.rate;try{AU.preservesPitch=true}catch(e){}
+ const go2=()=>{try{AU.currentTime=OFF[i]}catch(e){}const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{})};
+ if(!AU.src||!AU.src.endsWith(AUSRC)){AU.src=AUSRC;AU.preload='auto';AU.addEventListener('loadedmetadata',go2,{once:true});const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{})}else go2();
+ showPage(i)};
+AU.addEventListener('timeupdate',()=>{if(AUi<0||AU.paused)return;const k=pageAt(AU.currentTime);if(k===AUi)return;
+ if(!SP.auto&&k>AUi){AU.pause();try{AU.currentTime=OFF[AUi+1]}catch(e){}AUi=AUi+1;return}
+ AUi=k;meta(k);if(!document.hidden)showPage(k)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AUi>=0&&view=='noteRead')showPage(AUi)});
+AU.addEventListener('ended',()=>{if(view=='noteRead')render()});
 AU.addEventListener('error',()=>{if(AU.src){alert('Impossible de lire la leçon audio. Vérifie ta connexion internet.');if(view=='noteRead')render()}});
 const speakSec=()=>playIdx(G.i);
 function notesView(){stopSpeak();let last='';A.innerHTML=head('Notes de cours IC')+
@@ -4841,7 +4850,7 @@ A.addEventListener('click',ev=>{const b=ev.target.closest('[data-a="notesCat"],[
  if(d.a=='notesCat')return go('notes');
  if(d.ni!=null)return go('noteRead',{i:+d.ni});
  if(d.nv){G.i=Math.max(0,Math.min(NAM.length-1,G.i+(+d.nv)));render();return window.scrollTo(0,0)}
- if(d.ns=='play'){if(AUi==G.i&&AU.src&&!AU.ended){AU.play();return render()}return speakSec()}if(d.ns=='stop'){stopSpeak();render()}},true);
+ if(d.ns=='play'){if(AUi==G.i&&AU.src&&!AU.ended&&AU.currentTime>=OFF[G.i]&&AU.currentTime<OFF[G.i+1]){AU.play();return render()}return speakSec()}if(d.ns=='stop'){stopSpeak();render()}},true);
 AU.addEventListener('pause',()=>{if(view=='noteRead')render()});
 }
 /* ===== v63 : reprendre la série en cours après fermeture de l'app (QCM, vrai/faux, cartes, associations) ===== */
