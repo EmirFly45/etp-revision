@@ -120,7 +120,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 .exhub details.fic>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--soft)}
 .exhub details.fic>summary::-webkit-details-marker{display:none}.exhub details.fic>summary::after{content:'▾';margin-left:auto}.exhub details.fic[open]>summary::after{content:'▴'}
 </style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v72</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v73</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -5017,6 +5017,24 @@ A.addEventListener('click',ev=>{const b=ev.target.closest('[data-a="oplan"],[dat
  if(b.dataset.a=='oplan')return go('oplan',{});S.goal=+b.dataset.og;save();render()},true);
 A.addEventListener('change',ev=>{if(ev.target.id=='oexam'){S.exam=ev.target.value||null;save();render()}});
 }
+{/* v73 : les erreurs reviennent — dans la même série (3 questions plus loin, posée autrement si possible) et dans les séries suivantes (jusqu'à 3 anciennes erreurs) */
+const twinOf=x=>{let m=/^q(\d+)$/.exec(x.id);if(m){const L=VV.filter(v=>v.id.startsWith('gq'+m[1]+'_'));if(L.length)return shuf(L)[0]}
+ m=/^gq(\d+)_/.exec(x.id);if(m&&QCM[+m[1]])return QCM[+m[1]];return x};
+const repOf=(x,kind)=>Object.assign({},twinOf(x),{rep:kind,repOf:x.id});
+const _ans=answer;answer=function(k){const g=G;if(!g||g.done||g.chrono||!g.cur)return _ans(k);const x=g.qs[g.i],ok=k==g.cur.a;_ans(k);
+ if(ok){if(x.repOf&&x.repOf!==x.id&&S.ans[x.repOf]){S.ans[x.repOf][2]=0;save()}return}
+ if(x.rep==1)return;g.nrep=(g.nrep||0)+1;if(g.nrep>5)return;
+ g.qs.splice(Math.min(g.i+4,g.qs.length),0,repOf(x,1))};
+const _sq=startQuiz;startQuiz=function(kind,items,title){_sq(kind,items,title);
+ if((kind!='qcm'&&kind!='vf')||view!='quiz'||!G||!G.qs)return;
+ const inSet=new Set(G.qs.map(q=>q.id));
+ const old=shuf(filt([...QCM,...VF,...VQ,...VV]).filter(x=>(S.ans[x.id]||[])[2]&&!inSet.has(x.id))).slice(0,3);
+ if(!old.length)return;const n=G.qs.length;old.forEach((x,j)=>{G.qs[n-1-j]=repOf(x,2)});G.qs=[G.qs[0],...shuf(G.qs.slice(1))];render()};
+const _r73=render;render=function(){_r73();if(view!='quiz'||!G||G.chrono||!G.qs)return;const x=G.qs[G.i];if(!x||!x.rep)return;const c=A.querySelector('.card');if(!c)return;
+ const d=document.createElement('div');d.className='repnote';d.textContent=x.rep==1?'🔁 Tu t\'es trompé(e) tout à l\'heure : on revoit la même idée'+(x.id!==x.repOf?', posée autrement.':'.'):'🔁 Erreur d\'une séance précédente : on la revoit.';c.parentNode.insertBefore(d,c)};
+const st=document.createElement('style');st.textContent='.repnote{margin:10px 0 -4px;padding:8px 12px;border-radius:12px;background:light-dark(#fff3e0,#3a2a14);color:light-dark(#8a4b00,#ffcc80);font-size:14px;font-weight:600}';document.head.appendChild(st);
+}
+
 render();
 }
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
