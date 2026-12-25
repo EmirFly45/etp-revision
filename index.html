@@ -120,7 +120,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 .exhub details.fic>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--soft)}
 .exhub details.fic>summary::-webkit-details-marker{display:none}.exhub details.fic>summary::after{content:'▾';margin-left:auto}.exhub details.fic[open]>summary::after{content:'▴'}
 </style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v71</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v72</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -3903,7 +3903,7 @@ stack4:`<rect class="fl" x="70" y="25" width="260" height="50" rx="12"/><rect cl
 cols4:`<rect class="fl" x="10" y="50" width="380" height="230" rx="8"/><path class="st" d="M10 130 H390 M105 50 V280 M200 50 V280 M295 50 V280"/><text class="tx" x="20" y="35">Conducteur de séance : public, durée, matériel, objectifs</text>`};
 if(typeof DR2!="undefined")Object.assign(DR,DR2);
 function schStart(i){const L=filt(SCHEMAS);if(!L.length)return go('empty');const s=i!=null?L[i]:L[Math.random()*L.length|0];go('sch',{s,ok:[],sel:0,err:0,bank:shuf(s.pts.map((_,k)=>k))})}
-function schList(){const L=filt(SCHEMAS);A.innerHTML=head('Schémas à compléter')+L.map((s,i)=>`<button class="row" data-sch="${i}"><span>${esc(s.t)}<br><small>${MODS[s.m]} · ${s.pts.length} légendes</small></span><span>›</span></button>`).join('')||'<p>Aucun schéma pour ce module.</p>'}
+function schList(){const L=filt(SCHEMAS);A.innerHTML=head('Schémas à compléter')+(L.map((s,i)=>`<button class="row" data-sch="${i}"><span>${esc(s.t)}<br><small>${MODS[s.m]} · ${s.pts.length} légendes</small></span><span>›</span></button>`).join('')||'<p>Aucun schéma pour ce module. Reviens à l\'accueil et choisis « Tout ».</p>')}
 function sch(){const g=G,s=g.s,fin=g.ok.length==s.pts.length,X=SCHX[SCHEMAS.indexOf(s)];
  if(g.an!=null)return schAnim();
  const mk=s.pts.map((p,k)=>`<g class="mk${g.ok.includes(k)?' ok':g.sel===k?' on':''}" data-pt="${k}" style="cursor:pointer"><circle cx="${p[0]}" cy="${p[1]}" r="14"/><text x="${p[0]}" y="${p[1]}">${k+1}</text></g>`).join('');
@@ -4965,7 +4965,9 @@ const toast=t=>{const e=document.createElement('div');e.className='otoast';e.tex
 /* points : bonne réponse 2, réponse fausse 1 (l'effort compte), page notée 5, leçon audio écoutée 5 */
 const _rec=rec;rec=function(id,ok){_rec(id,ok);add(ok?2:1,'q')};
 window.addEventListener('etp-mem',e=>add(5,e.detail.first?'np':e.detail.due?'rv':null));
-window.addEventListener('etp-lesson',()=>add(5,'ls'));
+/* v72 : une leçon écoutée jusqu'au bout compte comme « Nouvelle leçon » (si elle était nouvelle) et entre dans les révisions (à revoir demain) */
+window.addEventListener('etp-lesson',e=>{const i=e.detail;if(!(i>=0)||!NAM[i])return;const o=day();o.lsd=o.lsd||[];if(o.lsd.includes(i))return;o.lsd.push(i);
+ const m=S.mem=S.mem||{};if(!m[i]){m[i]={l:0,due:dPlus(td(),1),t:Date.now()};add(5,'np')}else add(5,'ls')});
 /* planning */
 const NP=NAM.length;const learned=()=>Object.keys(S.mem||{}).filter(k=>NAM[k]).length;
 const nextNew=()=>{for(let i=0;i<NP;i++)if(!(S.mem||{})[i])return i;return -1};
