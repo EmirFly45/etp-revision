@@ -120,7 +120,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 .exhub details.fic>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--soft)}
 .exhub details.fic>summary::-webkit-details-marker{display:none}.exhub details.fic>summary::after{content:'▾';margin-left:auto}.exhub details.fic[open]>summary::after{content:'▴'}
 </style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v78</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco et QCM 2025 · v79</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -5019,6 +5019,16 @@ window.addEventListener('etp-mem',e=>add(5,e.detail.first?'np':e.detail.due?'rv'
    (1 leçon par jour, ou le rythme du planning). Les autres leçons écoutées le même jour ne sont pas validées. */
 window.addEventListener('etp-lesson',e=>{const i=e.detail;if(!(i>=0)||!NAM[i])return;const o=day();o.lsd=o.lsd||[];if(o.lsd.includes(i))return;o.lsd.push(i);
  const m=S.mem=S.mem||{};if(!m[i]&&(o.np||0)<Math.max(1,perDay())){m[i]={l:0,due:dPlus(td(),1),t:Date.now()};add(5,'np')}else save()});
+/* v79 : compteur d'écoutes par leçon (écoutée jusqu'au bout), affiché dans « Notes de cours » */
+if(!S.lc){S.lc={};for(const d in (S.dly||{}))for(const i of ((S.dly[d]||{}).lsd||[]))S.lc[i]=(S.lc[i]||0)+1;save()}
+const lcT={};
+window.addEventListener('etp-lesson',e=>{const i=e.detail;if(!(i>=0)||!NAM[i])return;const now=Date.now();if(lcT[i]&&now-lcT[i]<60000)return;lcT[i]=now;
+ S.lc=S.lc||{};S.lc[i]=(S.lc[i]||0)+1;save();if(view=='notes')render()});
+const lcTxt=n=>n?`🎧 écoutée ${n} fois`:'🎧 pas encore écoutée';
+const _r79=render;render=function(){_r79();const L=S.lc||{};
+ if(view=='notes')A.querySelectorAll('.nlist[data-ni]').forEach(b=>{const n=L[b.dataset.ni]||0;const d=b.querySelector('div');if(d&&!b.querySelector('.nlc'))d.insertAdjacentHTML('beforeend',`<small class="nlc${n?' on':''}">${lcTxt(n)}</small>`)});
+ if(view=='noteRead'&&G){const bar=A.querySelector('.nbar');if(bar&&!A.querySelector('.nlc')){const n=L[G.i]||0;bar.insertAdjacentHTML('afterend',`<p class="nlc${n?' on':''}">${lcTxt(n)}</p>`)}}};
+{const st=document.createElement('style');st.textContent='.nlc{display:block;font-size:.8em;color:var(--mut,#888);font-weight:400;margin:.2em 0 0}.nlc.on{color:#2e7d5b}p.nlc{margin:.3em 0 .6em}';document.head.appendChild(st)}
 /* v78 : réparation unique : retirer les leçons mises « apprises » seulement par l'écoute (niveau 0, jamais testées) */
 if(!S.fix78){const m=S.mem||{},D=S.dly||{};for(const d in D){const x=D[d];if(!x||!x.lsd)continue;let n=0;
   for(const i of x.lsd){const e=m[i];if(e&&e.l===0&&!e.tt){delete m[i];n++}}
