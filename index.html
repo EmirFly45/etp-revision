@@ -120,7 +120,7 @@ input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12p
 .exhub details.fic>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;background:var(--soft)}
 .exhub details.fic>summary::-webkit-details-marker{display:none}.exhub details.fic>summary::after{content:'▾';margin-left:auto}.exhub details.fic[open]>summary::after{content:'▴'}
 </style></head><body>
-<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco, QCM 2025 et 2019 · v86</p>
+<header class="top"><div class="in"><h1>Révision ETP IC</h1><p>Certificat ULiège · Modules 1 à 5, ESC 2026, pharmaco, QCM 2025 et 2019 · v87</p>
 <svg class="ecg" viewBox="0 0 720 56" preserveAspectRatio="none"><path d="M0 34 H150 l10 -6 l10 6 H200 l6 8 l10 -40 l10 46 l8 -14 H290 l14 -9 l14 9 H430 l10 -6 l10 6 H480 l6 8 l10 -40 l10 46 l8 -14 H570 l14 -9 l14 9 H720"/></svg></div></header>
 <main id="app"><p>Chargement…</p></main>
 <script>
@@ -3910,7 +3910,7 @@ function mixedPool(){return filt([...QCM,...VF,...VQ,...VV])}
 function quiz(){const g=G,x=g.qs[g.i];
  if(!x)return end();
  const isVF=x.q==null;
- if(!g.cur){g.cur=isVF?{o:['Vrai','Faux'],a:x.v?0:1}:(()=>{/* v83 : ordre gardé si un choix renvoie aux autres */const fix=x.o.some(t=>/ci-dessus|précède|^[A-Da-d]\. |réponses [A-Da-d](,| et) /.test(t));const idx=fix?x.o.map((_,k)=>k):shuf(x.o.map((_,k)=>k));return{o:idx.map(k=>x.o[k]),a:idx.indexOf(x.a)}})()}
+ if(!g.cur){g.cur=isVF?{o:['Vrai','Faux'],a:x.v?0:1}:(()=>{/* v83 : ordre gardé si un choix renvoie aux autres */const fix=x.o.some(t=>/ci-dessus|précède|^[A-Da-d]\. |réponses [A-Da-d](,| et) /.test(t));/* v87 : « toutes / aucune » toujours en dernier */const CA=/^(toutes? (les|ces) (réponses|propositions|affirmations|structures)( ci-dessus| proposées)?( sont( toutes)? (correctes|justes|exactes|fausses))?|tout est (juste|faux)|toutes|aucune( des| de ces)?( réponses?| propositions?| affirmations| structures| situations)?( n'est (correcte|juste|exacte|fausse))?)\.?$/i;let idx=fix?x.o.map((_,k)=>k):shuf(x.o.map((_,k)=>k));if(!fix){const ca=k=>CA.test(x.o[k].trim());idx=[...idx.filter(k=>!ca(k)),...x.o.map((_,k)=>k).filter(ca)]}return{o:idx.map(k=>x.o[k]),a:idx.indexOf(x.a)}})()}
  const c=g.cur;
  const opts=c.o.map((t,k)=>{let cl='opt';if(g.done){if(k==c.a)cl+=' ok';else if(k==g.pick)cl+=' ko'}return `<button class="${cl}" data-o="${k}" ${g.done?'disabled':''}>${esc(g.done?String(t).replace(/\*\*/g,''):sansIndice(t))}</button>`}).join('');
  const fb=g.done?`<div class="fb ${g.pick==c.a?'ok':'ko'}"><b>${g.pick==c.a?'Bonne réponse':'Pas tout à fait'}${!isVF&&g.pick!=c.a?' : '+esc(String(c.o[c.a]).replace(/\*\*/g,'')):''}</b>${xpl((x.e?esc(noAns(x.e)):'')+'<small>Source : '+esc((isVF?x.src:x.s)||'')+'</small>')}</div><button class="go" data-a="next">${g.i+1<g.qs.length?'Suivante':'Voir mon score'}</button>`:'';
